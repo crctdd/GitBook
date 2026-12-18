@@ -1,0 +1,182 @@
+{
+	"meta":
+	[
+		{
+			"name": "repo_name",
+			"type": "LowCardinality(String)"
+		},
+		{
+			"name": "growth",
+			"type": "UInt32"
+		},
+		{
+			"name": "asof",
+			"type": "Nullable(String)"
+		}
+	],
+
+	"data":
+	[
+		{
+			"repo_name": "walidboulanouar\/freefall",
+			"growth": 137,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "ccch1mneyyy\/dsh-Go",
+			"growth": 80,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "wrong-nebula\/sculta",
+			"growth": 70,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "stablyai\/orca",
+			"growth": 67,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "twobirdsfly\/Hentai-Park",
+			"growth": 64,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "LewisOrton\/tailremote",
+			"growth": 61,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "rokartur\/rscode",
+			"growth": 61,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "heygen-com\/hyperframes",
+			"growth": 54,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "gelenmedya\/rustyfiles",
+			"growth": 46,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "gary23w\/f-ck_data_brokers",
+			"growth": 44,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "skuza-oss\/vodka",
+			"growth": 42,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Koimsurai\/Arke",
+			"growth": 41,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "tiann\/iDroid",
+			"growth": 38,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Ray-lea\/Argus",
+			"growth": 37,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "BitterSecurity\/Decepticon",
+			"growth": 36,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "pingdotgg\/t3code",
+			"growth": 36,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Niko1221\/Strata",
+			"growth": 35,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "BaaRai\/ARTEX",
+			"growth": 34,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "mattpocock\/skills",
+			"growth": 34,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "DietrichGebert\/ponytail",
+			"growth": 33,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "morluto\/rea",
+			"growth": 29,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "horizon-rust\/horizon",
+			"growth": 26,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "mksglu\/context-mode",
+			"growth": 25,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "chaonengluo1999-prog\/mmrt",
+			"growth": 22,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "danieldaeschle\/rusty-teams",
+			"growth": 20,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "cloudflare\/security-audit-skill",
+			"growth": 19,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "doorlessai\/explainer-video",
+			"growth": 19,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "philschmidd\/veyra-wallet",
+			"growth": 19,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "sindresorhus\/awesome",
+			"growth": 19,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "wide-trace\/open-higgsfield",
+			"growth": 19,
+			"asof": "2026-12-16 14:59:37"
+		}
+	],
+
+	"rows": 30,
+
+	"rows_before_limit_at_least": 8858,
+
+	"statistics":
+	{
+		"elapsed": 0.128536735,
+		"rows_read": 556007182,
+		"bytes_read": 3335682994
+	}
+}

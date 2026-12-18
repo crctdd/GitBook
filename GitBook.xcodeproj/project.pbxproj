@@ -1,0 +1,688 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		09C51F2980094A669DE0CCCD /* Following.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A756FF5B985C24ECB2C5210 /* Following.swift */; };
+		0E466328226FF87F981A41FB /* GitBookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 375894294D29B7833D7BA755 /* GitBookTests.swift */; };
+		0F7072A73B3CF7C63C31D3C0 /* ResponseCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 097CC97D2DCABF6E9724DDFC /* ResponseCacheTests.swift */; };
+		1ABAF512BA6724CFFBA5F7CB /* PaginationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66747726D76F58D2F2326DCC /* PaginationTests.swift */; };
+		1FE99B7ABF2BD860C6BAC573 /* PaginationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F291BCD3D29A271E313824B0 /* PaginationTests.swift */; };
+		26405379A32574C6445C6ACB /* GitHubOAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11EA5BFD31FA5AC3C00C7A60 /* GitHubOAuth.swift */; };
+		2ABF6ADA17263DCDAA7C2359 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF48074B269CAA5BD9EF4FB /* Library.swift */; };
+		2B0460930A140CBDC4410C0B /* CacheSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D3A0B75682169D17CB4067E /* CacheSettings.swift */; };
+		2BFF6040C5FD7F59E73AF8E1 /* WebLoginTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C48BFB8F81AEBF96A33CFC38 /* WebLoginTests.swift */; };
+		43B0324A6AD31D9F148D1192 /* FollowingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 264B5FD2625121518DB6C98E /* FollowingTests.swift */; };
+		48D57FDC332B582F6FC73E0A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0C2CF51CCD6418829C92BAC8 /* PrivacyInfo.xcprivacy */; };
+		4F0AAB6F912431E3DD91D7B6 /* GitHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3C6FB957A8FB305472D1FB /* GitHub.swift */; };
+		547EC8007BF5111CF23E2070 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36AEC034564BFBFE8761A769 /* Profile.swift */; };
+		65C24776212BF245B081823E /* StoreShots.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A4C13D61414F343299D5DA /* StoreShots.swift */; };
+		6E996DFA9CD4AB4711BBF54F /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = CABCB9208A5693558FFD9953 /* Gallery.swift */; };
+		7F7F88373738D881F2857D34 /* FollowingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22477057D04B989C73B82BA3 /* FollowingTests.swift */; };
+		805F6B5D7E3E72A817F8A8D9 /* WritesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AC02367BCCFE546F2ABFBD7 /* WritesTests.swift */; };
+		80ED9CAC3458189A873849EB /* Discussion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378E7A177D46BAB8515C9FE7 /* Discussion.swift */; };
+		83C83E3DA987C54E9604D205 /* SignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD8EDA908155390C724FDF8 /* SignInTests.swift */; };
+		844E7A59C5155D8BB39A303D /* ResponseCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5F707A24135913C8127A86C /* ResponseCache.swift */; };
+		983932E48FC64129B3F7CAEB /* Repository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0356EA3E50CF5511D996D87D /* Repository.swift */; };
+		A64AD0C9924252EF362C2B62 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB36D71B75FD312B49AED6B3 /* Models.swift */; };
+		AC1884F1A3C8ED00E2AD7F85 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC6814CC97C0DB9EF039C973 /* Design.swift */; };
+		B63A60B631AA7EB709C6D310 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 259476A2A5BD843A3305C579 /* Assets.xcassets */; };
+		C01C6C132EB3316FE09A9B68 /* GitHubLoginWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1379F92FDEF92054230C4259 /* GitHubLoginWindow.swift */; };
+		C5AC7B6F3DB031BB3ED984D7 /* AccountPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D2C77D900C282E9B29911E5 /* AccountPage.swift */; };
+		CCED0E4FE5C7B55E75E693B5 /* Detail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48CF40343AEBA59898C9295E /* Detail.swift */; };
+		CE81757114DB071F42BC835F /* OAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E4C752440B9AC9C60415C7 /* OAuthTests.swift */; };
+		D74F0CF6B0BCEC3CDF0816FD /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6EE1A787BDB89C04C59CE42 /* Search.swift */; };
+		D9928306A088E4CD3D6BF2D5 /* FollowingProjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEFE3CCEAAD98E4A567571F7 /* FollowingProjects.swift */; };
+		D9CC195238490BE6E329FDCC /* PaginationFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2FAFE67940D151B4FE3DF9 /* PaginationFixture.swift */; };
+		DBD94CA554F25E571F629EC3 /* Content in Resources */ = {isa = PBXBuildFile; fileRef = FED976D7F1F074C400063991 /* Content */; };
+		E463D23B8309D753D2E47689 /* AccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26AB87985989459918B93177 /* AccountTests.swift */; };
+		F460392F6E4265CDBA2A4CD2 /* GitHubSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAA1575E38775DDB029E7B1D /* GitHubSignIn.swift */; };
+		F55161C11C4B24A5BC3AAF71 /* Explore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B699413041F089AB19384E05 /* Explore.swift */; };
+		F876031B4D9A3F626637CD04 /* FlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DF62CDAC0E64A935CC705DD /* FlowTests.swift */; };
+		FB6A9D7874E6AC6B8F479914 /* GitBookApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434BE97DC426415999DF4599 /* GitBookApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4D03A2E1AF1FE2DA34EA3F69 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8959F10BBA746A39905BDB29 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 849D46D894552C3E8666FA8F;
+			remoteInfo = GitBook;
+		};
+		807A62E2DE45EEF43CC71030 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8959F10BBA746A39905BDB29 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 849D46D894552C3E8666FA8F;
+			remoteInfo = GitBook;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0356EA3E50CF5511D996D87D /* Repository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Repository.swift; sourceTree = "<group>"; };
+		097CC97D2DCABF6E9724DDFC /* ResponseCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseCacheTests.swift; sourceTree = "<group>"; };
+		0C2CF51CCD6418829C92BAC8 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		11EA5BFD31FA5AC3C00C7A60 /* GitHubOAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubOAuth.swift; sourceTree = "<group>"; };
+		1379F92FDEF92054230C4259 /* GitHubLoginWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubLoginWindow.swift; sourceTree = "<group>"; };
+		16E4C752440B9AC9C60415C7 /* OAuthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthTests.swift; sourceTree = "<group>"; };
+		22477057D04B989C73B82BA3 /* FollowingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowingTests.swift; sourceTree = "<group>"; };
+		259476A2A5BD843A3305C579 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		264B5FD2625121518DB6C98E /* FollowingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowingTests.swift; sourceTree = "<group>"; };
+		26AB87985989459918B93177 /* AccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTests.swift; sourceTree = "<group>"; };
+		36AEC034564BFBFE8761A769 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
+		375894294D29B7833D7BA755 /* GitBookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitBookTests.swift; sourceTree = "<group>"; };
+		378E7A177D46BAB8515C9FE7 /* Discussion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Discussion.swift; sourceTree = "<group>"; };
+		434BE97DC426415999DF4599 /* GitBookApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitBookApp.swift; sourceTree = "<group>"; };
+		48CF40343AEBA59898C9295E /* Detail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Detail.swift; sourceTree = "<group>"; };
+		59B622E017F8A5815E10FB60 /* GitBook.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GitBook.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5AC02367BCCFE546F2ABFBD7 /* WritesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WritesTests.swift; sourceTree = "<group>"; };
+		5D2C77D900C282E9B29911E5 /* AccountPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountPage.swift; sourceTree = "<group>"; };
+		66747726D76F58D2F2326DCC /* PaginationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaginationTests.swift; sourceTree = "<group>"; };
+		6BF48074B269CAA5BD9EF4FB /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		768DA9733A8DA669E5C54CEF /* GitBookTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GitBookTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7C2FAFE67940D151B4FE3DF9 /* PaginationFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaginationFixture.swift; sourceTree = "<group>"; };
+		7DD8EDA908155390C724FDF8 /* SignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInTests.swift; sourceTree = "<group>"; };
+		8D3A0B75682169D17CB4067E /* CacheSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheSettings.swift; sourceTree = "<group>"; };
+		8DF62CDAC0E64A935CC705DD /* FlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTests.swift; sourceTree = "<group>"; };
+		9A756FF5B985C24ECB2C5210 /* Following.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Following.swift; sourceTree = "<group>"; };
+		B699413041F089AB19384E05 /* Explore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Explore.swift; sourceTree = "<group>"; };
+		C48BFB8F81AEBF96A33CFC38 /* WebLoginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebLoginTests.swift; sourceTree = "<group>"; };
+		C6EE1A787BDB89C04C59CE42 /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
+		CAA1575E38775DDB029E7B1D /* GitHubSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubSignIn.swift; sourceTree = "<group>"; };
+		CABCB9208A5693558FFD9953 /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
+		DF3C6FB957A8FB305472D1FB /* GitHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHub.swift; sourceTree = "<group>"; };
+		EB36D71B75FD312B49AED6B3 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		F0A4C13D61414F343299D5DA /* StoreShots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreShots.swift; sourceTree = "<group>"; };
+		F291BCD3D29A271E313824B0 /* PaginationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaginationTests.swift; sourceTree = "<group>"; };
+		F5F707A24135913C8127A86C /* ResponseCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponseCache.swift; sourceTree = "<group>"; };
+		FBC90AF91FEFC80A2CC1632C /* GitBookUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GitBookUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FC6814CC97C0DB9EF039C973 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		FED976D7F1F074C400063991 /* Content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Content; path = Sources/Content; sourceTree = SOURCE_ROOT; };
+		FEFE3CCEAAD98E4A567571F7 /* FollowingProjects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowingProjects.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0CA1937F44D76644B085AA2C /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				5D2C77D900C282E9B29911E5 /* AccountPage.swift */,
+				8D3A0B75682169D17CB4067E /* CacheSettings.swift */,
+				FC6814CC97C0DB9EF039C973 /* Design.swift */,
+				48CF40343AEBA59898C9295E /* Detail.swift */,
+				378E7A177D46BAB8515C9FE7 /* Discussion.swift */,
+				B699413041F089AB19384E05 /* Explore.swift */,
+				9A756FF5B985C24ECB2C5210 /* Following.swift */,
+				CABCB9208A5693558FFD9953 /* Gallery.swift */,
+				1379F92FDEF92054230C4259 /* GitHubLoginWindow.swift */,
+				36AEC034564BFBFE8761A769 /* Profile.swift */,
+				0356EA3E50CF5511D996D87D /* Repository.swift */,
+				C6EE1A787BDB89C04C59CE42 /* Search.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		2D22D42CADCB28A68C1BA8AC = {
+			isa = PBXGroup;
+			children = (
+				C2F7041E826F241FD526B6D6 /* Sources */,
+				F157092A28F6B6AD2D19897F /* Tests */,
+				F99BA9489BC135EC0A768061 /* UITests */,
+				62E17F05537497B596F84EB1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		62E17F05537497B596F84EB1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				59B622E017F8A5815E10FB60 /* GitBook.app */,
+				768DA9733A8DA669E5C54CEF /* GitBookTests.xctest */,
+				FBC90AF91FEFC80A2CC1632C /* GitBookUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B8CC9ED1065846B8313381BA /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				FEFE3CCEAAD98E4A567571F7 /* FollowingProjects.swift */,
+				DF3C6FB957A8FB305472D1FB /* GitHub.swift */,
+				11EA5BFD31FA5AC3C00C7A60 /* GitHubOAuth.swift */,
+				CAA1575E38775DDB029E7B1D /* GitHubSignIn.swift */,
+				6BF48074B269CAA5BD9EF4FB /* Library.swift */,
+				EB36D71B75FD312B49AED6B3 /* Models.swift */,
+				7C2FAFE67940D151B4FE3DF9 /* PaginationFixture.swift */,
+				F5F707A24135913C8127A86C /* ResponseCache.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		C2F7041E826F241FD526B6D6 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				259476A2A5BD843A3305C579 /* Assets.xcassets */,
+				FED976D7F1F074C400063991 /* Content */,
+				434BE97DC426415999DF4599 /* GitBookApp.swift */,
+				0C2CF51CCD6418829C92BAC8 /* PrivacyInfo.xcprivacy */,
+				B8CC9ED1065846B8313381BA /* Data */,
+				0CA1937F44D76644B085AA2C /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		F157092A28F6B6AD2D19897F /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				264B5FD2625121518DB6C98E /* FollowingTests.swift */,
+				375894294D29B7833D7BA755 /* GitBookTests.swift */,
+				16E4C752440B9AC9C60415C7 /* OAuthTests.swift */,
+				66747726D76F58D2F2326DCC /* PaginationTests.swift */,
+				097CC97D2DCABF6E9724DDFC /* ResponseCacheTests.swift */,
+				7DD8EDA908155390C724FDF8 /* SignInTests.swift */,
+				C48BFB8F81AEBF96A33CFC38 /* WebLoginTests.swift */,
+				5AC02367BCCFE546F2ABFBD7 /* WritesTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		F99BA9489BC135EC0A768061 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				26AB87985989459918B93177 /* AccountTests.swift */,
+				8DF62CDAC0E64A935CC705DD /* FlowTests.swift */,
+				22477057D04B989C73B82BA3 /* FollowingTests.swift */,
+				F291BCD3D29A271E313824B0 /* PaginationTests.swift */,
+				F0A4C13D61414F343299D5DA /* StoreShots.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4B1F98758B68C9E61C4D22CC /* GitBookTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8EEB0741D83C9EB753A57391 /* Build configuration list for PBXNativeTarget "GitBookTests" */;
+			buildPhases = (
+				7F7FFA567A2EB0FAB750F259 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2E29067B7F3513F4580EC8D5 /* PBXTargetDependency */,
+			);
+			name = GitBookTests;
+			packageProductDependencies = (
+			);
+			productName = GitBookTests;
+			productReference = 768DA9733A8DA669E5C54CEF /* GitBookTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4D74856811E370005114BB76 /* GitBookUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 830998C639FF651D7EAD4D58 /* Build configuration list for PBXNativeTarget "GitBookUITests" */;
+			buildPhases = (
+				11C61A2F86420759CB359268 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8FFFF8D342F7D43E56E591F1 /* PBXTargetDependency */,
+			);
+			name = GitBookUITests;
+			packageProductDependencies = (
+			);
+			productName = GitBookUITests;
+			productReference = FBC90AF91FEFC80A2CC1632C /* GitBookUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		849D46D894552C3E8666FA8F /* GitBook */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E341BD8D8445FEA63671C6E4 /* Build configuration list for PBXNativeTarget "GitBook" */;
+			buildPhases = (
+				DE6A0A6406861F20180BE88A /* Sources */,
+				17AE5B7693D6F75283699F11 /* Resources */,
+				304ED734321890EA94CBC790 /* Configure local GitHub login */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GitBook;
+			packageProductDependencies = (
+			);
+			productName = GitBook;
+			productReference = 59B622E017F8A5815E10FB60 /* GitBook.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8959F10BBA746A39905BDB29 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					4B1F98758B68C9E61C4D22CC = {
+						ProvisioningStyle = Automatic;
+					};
+					4D74856811E370005114BB76 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 849D46D894552C3E8666FA8F;
+					};
+					849D46D894552C3E8666FA8F = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = C33B48FE99E4C976D8B08441 /* Build configuration list for PBXProject "GitBook" */;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 2D22D42CADCB28A68C1BA8AC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 62E17F05537497B596F84EB1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				849D46D894552C3E8666FA8F /* GitBook */,
+				4B1F98758B68C9E61C4D22CC /* GitBookTests */,
+				4D74856811E370005114BB76 /* GitBookUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		17AE5B7693D6F75283699F11 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B63A60B631AA7EB709C6D310 /* Assets.xcassets in Resources */,
+				DBD94CA554F25E571F629EC3 /* Content in Resources */,
+				48D57FDC332B582F6FC73E0A /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		304ED734321890EA94CBC790 /* Configure local GitHub login */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Configure local GitHub login";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GitBookOAuth.dat",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GitBookOAuthClientID.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/bash \"$SRCROOT/Scripts/configure-oauth.sh\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		11C61A2F86420759CB359268 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E463D23B8309D753D2E47689 /* AccountTests.swift in Sources */,
+				F876031B4D9A3F626637CD04 /* FlowTests.swift in Sources */,
+				7F7F88373738D881F2857D34 /* FollowingTests.swift in Sources */,
+				1FE99B7ABF2BD860C6BAC573 /* PaginationTests.swift in Sources */,
+				65C24776212BF245B081823E /* StoreShots.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7F7FFA567A2EB0FAB750F259 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				43B0324A6AD31D9F148D1192 /* FollowingTests.swift in Sources */,
+				0E466328226FF87F981A41FB /* GitBookTests.swift in Sources */,
+				CE81757114DB071F42BC835F /* OAuthTests.swift in Sources */,
+				1ABAF512BA6724CFFBA5F7CB /* PaginationTests.swift in Sources */,
+				0F7072A73B3CF7C63C31D3C0 /* ResponseCacheTests.swift in Sources */,
+				83C83E3DA987C54E9604D205 /* SignInTests.swift in Sources */,
+				2BFF6040C5FD7F59E73AF8E1 /* WebLoginTests.swift in Sources */,
+				805F6B5D7E3E72A817F8A8D9 /* WritesTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE6A0A6406861F20180BE88A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5AC7B6F3DB031BB3ED984D7 /* AccountPage.swift in Sources */,
+				2B0460930A140CBDC4410C0B /* CacheSettings.swift in Sources */,
+				AC1884F1A3C8ED00E2AD7F85 /* Design.swift in Sources */,
+				CCED0E4FE5C7B55E75E693B5 /* Detail.swift in Sources */,
+				80ED9CAC3458189A873849EB /* Discussion.swift in Sources */,
+				F55161C11C4B24A5BC3AAF71 /* Explore.swift in Sources */,
+				09C51F2980094A669DE0CCCD /* Following.swift in Sources */,
+				D9928306A088E4CD3D6BF2D5 /* FollowingProjects.swift in Sources */,
+				6E996DFA9CD4AB4711BBF54F /* Gallery.swift in Sources */,
+				FB6A9D7874E6AC6B8F479914 /* GitBookApp.swift in Sources */,
+				4F0AAB6F912431E3DD91D7B6 /* GitHub.swift in Sources */,
+				C01C6C132EB3316FE09A9B68 /* GitHubLoginWindow.swift in Sources */,
+				26405379A32574C6445C6ACB /* GitHubOAuth.swift in Sources */,
+				F460392F6E4265CDBA2A4CD2 /* GitHubSignIn.swift in Sources */,
+				2ABF6ADA17263DCDAA7C2359 /* Library.swift in Sources */,
+				A64AD0C9924252EF362C2B62 /* Models.swift in Sources */,
+				D9CC195238490BE6E329FDCC /* PaginationFixture.swift in Sources */,
+				547EC8007BF5111CF23E2070 /* Profile.swift in Sources */,
+				983932E48FC64129B3F7CAEB /* Repository.swift in Sources */,
+				844E7A59C5155D8BB39A303D /* ResponseCache.swift in Sources */,
+				D74F0CF6B0BCEC3CDF0816FD /* Search.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2E29067B7F3513F4580EC8D5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 849D46D894552C3E8666FA8F /* GitBook */;
+			targetProxy = 807A62E2DE45EEF43CC71030 /* PBXContainerItemProxy */;
+		};
+		8FFFF8D342F7D43E56E591F1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 849D46D894552C3E8666FA8F /* GitBook */;
+			targetProxy = 4D03A2E1AF1FE2DA34EA3F69 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		07BC824C0A12A50D360EB905 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = GitBook;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.starleaf.explore;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		1230EE6375B444D178E9186E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.starleaf.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = GitBook;
+			};
+			name = Release;
+		};
+		16BAB184BF62D42DA407B082 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		1A1676040360507D5DCD7FDB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.starleaf.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GitBook.app/GitBook";
+			};
+			name = Debug;
+		};
+		1F766271F46186ECDA45DCF0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = GitBook;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.starleaf.explore;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		65139DF8F80F2CE60BA67E38 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.starleaf.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GitBook.app/GitBook";
+			};
+			name = Release;
+		};
+		D954F5F71346C72F127F373E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.starleaf.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = GitBook;
+			};
+			name = Debug;
+		};
+		E94B3A2526EA272088BEF211 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		830998C639FF651D7EAD4D58 /* Build configuration list for PBXNativeTarget "GitBookUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D954F5F71346C72F127F373E /* Debug */,
+				1230EE6375B444D178E9186E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8EEB0741D83C9EB753A57391 /* Build configuration list for PBXNativeTarget "GitBookTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A1676040360507D5DCD7FDB /* Debug */,
+				65139DF8F80F2CE60BA67E38 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C33B48FE99E4C976D8B08441 /* Build configuration list for PBXProject "GitBook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16BAB184BF62D42DA407B082 /* Debug */,
+				E94B3A2526EA272088BEF211 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E341BD8D8445FEA63671C6E4 /* Build configuration list for PBXNativeTarget "GitBook" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				07BC824C0A12A50D360EB905 /* Debug */,
+				1F766271F46186ECDA45DCF0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8959F10BBA746A39905BDB29 /* Project object */;
+}

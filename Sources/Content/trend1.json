@@ -1,0 +1,182 @@
+{
+	"meta":
+	[
+		{
+			"name": "repo_name",
+			"type": "LowCardinality(String)"
+		},
+		{
+			"name": "growth",
+			"type": "UInt32"
+		},
+		{
+			"name": "asof",
+			"type": "Nullable(String)"
+		}
+	],
+
+	"data":
+	[
+		{
+			"repo_name": "walidboulanouar\/freefall",
+			"growth": 116,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "ccch1mneyyy\/dsh-Go",
+			"growth": 32,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "heygen-com\/hyperframes",
+			"growth": 25,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "stablyai\/orca",
+			"growth": 25,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "wrong-nebula\/sculta",
+			"growth": 23,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "BaaRai\/ARTEX",
+			"growth": 17,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "gelenmedya\/rustyfiles",
+			"growth": 17,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "LewisOrton\/tailremote",
+			"growth": 16,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Ray-lea\/Argus",
+			"growth": 15,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "BitterSecurity\/Decepticon",
+			"growth": 14,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Koimsurai\/Arke",
+			"growth": 14,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "horizon-rust\/horizon",
+			"growth": 14,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "mattpocock\/skills",
+			"growth": 14,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "skuza-oss\/vodka",
+			"growth": 14,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "lostfnm\/hotd0g",
+			"growth": 12,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "saadkamal\/opensky",
+			"growth": 12,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "PopostAI\/popost",
+			"growth": 11,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "gary23w\/f-ck_data_brokers",
+			"growth": 11,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "twobirdsfly\/Hentai-Park",
+			"growth": 11,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "codeWithNitish01\/OpenUltron",
+			"growth": 10,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "doorlessai\/explainer-video",
+			"growth": 10,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "tiann\/iDroid",
+			"growth": 10,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "DietrichGebert\/ponytail",
+			"growth": 9,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Niko1221\/Strata",
+			"growth": 9,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "danieldaeschle\/rusty-teams",
+			"growth": 9,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "morluto\/rea",
+			"growth": 9,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "openai\/plugins",
+			"growth": 9,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "rokartur\/rscode",
+			"growth": 9,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "shanraisshan\/claude-code-best-practice",
+			"growth": 9,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "tt-a1i\/archify",
+			"growth": 9,
+			"asof": "2026-12-16 14:59:37"
+		}
+	],
+
+	"rows": 30,
+
+	"rows_before_limit_at_least": 3755,
+
+	"statistics":
+	{
+		"elapsed": 0.143765963,
+		"rows_read": 556007182,
+		"bytes_read": 3335682994
+	}
+}

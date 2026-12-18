@@ -1,0 +1,1466 @@
+[
+  {
+    "project": {
+      "full_name": "MochiDiffusion/MochiDiffusion",
+      "description": "Run Stable Diffusion on Mac natively",
+      "language": "Swift",
+      "topics": [
+        "ane",
+        "apple",
+        "apple-silicon",
+        "coreml",
+        "macos",
+        "neural-engine",
+        "stable-diffusion",
+        "swift",
+        "swiftui"
+      ],
+      "stargazers_count": 7981,
+      "forks_count": 363,
+      "pushed_at": "2026-12-06T00:11:34Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "MochiDiffusion",
+        "avatar_url": "https://avatars.githubusercontent.com/u/163610650?v=4"
+      },
+      "license": {
+        "spdx_id": "GPL-3.0"
+      }
+    },
+    "channels": [
+      "AI",
+      "苹果",
+      "设计"
+    ],
+    "title": "在 Mac 上离线画画，我的 AI 插画工作台",
+    "body": "同一个海边黄昏，换一组光影和构图，看看哪张更有故事感。Mochi Diffusion 可以在 Mac 本地通过 Core ML 运行适配的 Stable Diffusion 模型。在图库里点开喜欢的作品，还能回看提示词和参数。模型需要单独下载，使用前记得看对应的许可。",
+    "images": [
+      "mochi.png"
+    ],
+    "ratio": 0.84
+  },
+  {
+    "project": {
+      "full_name": "localsend/localsend",
+      "description": "An open-source cross-platform alternative to AirDrop",
+      "language": "Dart",
+      "topics": [
+        "dart",
+        "file-sharing",
+        "flutter",
+        "flutter-apps"
+      ],
+      "stargazers_count": 104486,
+      "forks_count": 6092,
+      "pushed_at": "2026-12-14T16:11:33Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "localsend",
+        "avatar_url": "https://avatars.githubusercontent.com/u/120677616?v=4"
+      },
+      "license": {
+        "spdx_id": "Apache-2.0"
+      }
+    },
+    "channels": [
+      "效率",
+      "苹果",
+      "工具"
+    ],
+    "title": "手机电脑互传文件，终于不用微信了",
+    "body": "在电脑上打开「接收」，在手机上选择照片，点一下附近设备就能传原图。LocalSend 在局域网内直接传输，iPhone、安卓、Mac、Windows 和 Linux 可以互通。两台设备都需要安装客户端，并允许访问本地网络。",
+    "images": [
+      "localsend.webp",
+      "localsend-ios.webp"
+    ],
+    "ratio": 1.24
+  },
+  {
+    "project": {
+      "full_name": "CodeEditApp/CodeEdit",
+      "description": "📝 CodeEdit App for macOS – Elevate your code editing experience. Open source, free forever.",
+      "language": "Swift",
+      "topics": [
+        "app",
+        "appkit",
+        "apple",
+        "code",
+        "code-edit",
+        "code-editor",
+        "editor",
+        "ide",
+        "ios",
+        "mac",
+        "macos",
+        "open-source",
+        "swift",
+        "swiftui",
+        "xcode"
+      ],
+      "stargazers_count": 23149,
+      "forks_count": 1196,
+      "pushed_at": "2026-10-17T18:45:36Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "CodeEditApp",
+        "avatar_url": "https://avatars.githubusercontent.com/u/101493338?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "苹果",
+      "开发",
+      "效率"
+    ],
+    "title": "用 Swift 写的原生编辑器，颜值和手感都在线",
+    "body": "想看看原生 Mac 应用怎样搭一套代码编辑器？从侧边栏打开文件，切换标签，边写边看语法高亮。CodeEdit 的编辑区、文件树和终端都能在源码里找到对应实现。",
+    "images": [
+      "codeedit.png"
+    ],
+    "ratio": 0.93
+  },
+  {
+    "project": {
+      "full_name": "excalidraw/excalidraw",
+      "description": "Virtual whiteboard for sketching hand-drawn like diagrams",
+      "language": "TypeScript",
+      "topics": [
+        "canvas",
+        "collaboration",
+        "diagrams",
+        "drawing",
+        "hacktoberfest",
+        "productivity",
+        "whiteboard"
+      ],
+      "stargazers_count": 137577,
+      "forks_count": 16650,
+      "pushed_at": "2026-12-17T13:41:10Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "excalidraw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/59452120?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "设计",
+      "效率",
+      "工具"
+    ],
+    "title": "随手画出好看的手绘风流程图",
+    "body": "开会时把想法画成几个方框，拖一条箭头，发个链接就能一起改。Excalidraw 的线条自带手绘质感，文字和图形都能继续编辑，也可以导出成 SVG 或 PNG 放进文档。",
+    "images": [
+      "excalidraw.png"
+    ],
+    "ratio": 1.14
+  },
+  {
+    "project": {
+      "full_name": "immich-app/immich",
+      "description": "High performance self-hosted photo and video management solution.",
+      "language": "TypeScript",
+      "topics": [
+        "backup-tool",
+        "flutter",
+        "google-photos",
+        "google-photos-alternative",
+        "javascript",
+        "mobile-app",
+        "nestjs",
+        "nodejs",
+        "photo-gallery",
+        "photos",
+        "photos-management",
+        "self-hosted",
+        "svelte",
+        "sveltekit",
+        "typescript",
+        "videos"
+      ],
+      "stargazers_count": 121688,
+      "forks_count": 7894,
+      "pushed_at": "2026-12-17T13:37:32Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "immich-app",
+        "avatar_url": "https://avatars.githubusercontent.com/u/109746326?v=4"
+      },
+      "license": {
+        "spdx_id": "AGPL-3.0"
+      }
+    },
+    "channels": [
+      "影音",
+      "工具"
+    ],
+    "title": "把手机相册搬回自己的服务器",
+    "body": "照片越来越多，想按地点和人物找回一次旅行？Immich 提供手机备份、时间线和地图视图。需要自己维护服务端，迁移前请保留独立备份。",
+    "images": [
+      "immich.png"
+    ],
+    "ratio": 0.9
+  },
+  {
+    "project": {
+      "full_name": "godotengine/godot",
+      "description": "Godot Engine – Multi-platform 2D and 3D game engine",
+      "language": "C++",
+      "topics": [
+        "game-development",
+        "game-engine",
+        "gamedev",
+        "godot",
+        "godotengine",
+        "multi-platform",
+        "open-source"
+      ],
+      "stargazers_count": 122328,
+      "forks_count": 27996,
+      "pushed_at": "2026-12-17T10:22:19Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "godotengine",
+        "avatar_url": "https://avatars.githubusercontent.com/u/6318500?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "游戏",
+      "设计",
+      "开发"
+    ],
+    "title": "从一个小场景开始，做出自己的游戏",
+    "body": "先把角色拖进场景，再给它加上碰撞和控制脚本。Godot 用节点组织玩法，支持 2D 与 3D。仓库里除了引擎，还有编辑器和各个平台的适配代码。",
+    "images": [
+      "godot.jpg"
+    ],
+    "ratio": 1.23
+  },
+  {
+    "project": {
+      "full_name": "tw93/Pake",
+      "description": "Turn any website into a lightweight desktop app with one command, on macOS, Windows and Linux.",
+      "language": "Rust",
+      "topics": [
+        "chatgpt",
+        "claude",
+        "cli",
+        "desktop",
+        "desktop-app",
+        "electron-alternative",
+        "gemini",
+        "linux",
+        "macos",
+        "nativefier",
+        "no-electron",
+        "rust",
+        "tauri",
+        "web-to-desktop",
+        "website-to-app",
+        "webview",
+        "windows",
+        "youtube"
+      ],
+      "stargazers_count": 64532,
+      "forks_count": 13161,
+      "pushed_at": "2026-12-17T04:03:05Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "tw93",
+        "avatar_url": "https://avatars.githubusercontent.com/u/8736212?v=4"
+      },
+      "license": {
+        "spdx_id": "GPL-3.0"
+      }
+    },
+    "channels": [
+      "效率",
+      "苹果",
+      "开发"
+    ],
+    "title": "一行命令，把常用网页变成桌面 App",
+    "body": "给经常用的在线工具做一个独立窗口，配上自己的图标和快捷键。Pake 基于 Tauri，使用系统的网页渲染能力，打包后的应用依然需要原网站提供服务。",
+    "images": [
+      "pake.jpg"
+    ],
+    "ratio": 1.17
+  },
+  {
+    "project": {
+      "full_name": "iina/iina",
+      "description": "The modern video player for macOS.",
+      "language": "Swift",
+      "topics": [
+        "hacktoberfest",
+        "macos",
+        "mpv",
+        "swift",
+        "video",
+        "video-player"
+      ],
+      "stargazers_count": 47572,
+      "forks_count": 3033,
+      "pushed_at": "2026-12-15T15:44:38Z",
+      "default_branch": "develop",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "iina",
+        "avatar_url": "https://avatars.githubusercontent.com/u/35151645?v=4"
+      },
+      "license": {
+        "spdx_id": "GPL-3.0"
+      }
+    },
+    "channels": [
+      "影音",
+      "苹果"
+    ],
+    "title": "Mac 上连字幕都能细调的播放器",
+    "body": "看双语电影时，可以调字幕延时、切换音轨，再把播放器收进画中画。IINA 基于 mpv，界面和交互贴近 macOS 的原生习惯。",
+    "images": [
+      "iina.png"
+    ],
+    "ratio": 1.03
+  },
+  {
+    "project": {
+      "full_name": "upscayl/upscayl",
+      "description": "🆙 Upscayl - #1 Free and Open Source AI Image Upscaler for Linux, MacOS and Windows.",
+      "language": "TypeScript",
+      "topics": [
+        "ai",
+        "electron",
+        "esrgan",
+        "gigapixel",
+        "gigapixel-images",
+        "image",
+        "image-upscaling",
+        "topaz",
+        "upscale",
+        "upscalerimage",
+        "upscayl"
+      ],
+      "stargazers_count": 54470,
+      "forks_count": 2914,
+      "pushed_at": "2026-12-14T12:52:25Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "upscayl",
+        "avatar_url": "https://avatars.githubusercontent.com/u/112148288?v=4"
+      },
+      "license": {
+        "spdx_id": "AGPL-3.0"
+      }
+    },
+    "channels": [
+      "AI",
+      "设计",
+      "工具"
+    ],
+    "title": "把低清老照片放大，试试本地 AI",
+    "body": "把小图拖进窗口，选择模型和放大倍数，放大后再对比头发、织物等细节。Upscayl 适合批量处理，生成的纹理可能和原图不同。",
+    "images": [
+      "upscayl.png"
+    ],
+    "ratio": 1.16
+  },
+  {
+    "project": {
+      "full_name": "sindresorhus/awesome",
+      "description": "😎 Awesome lists about all kinds of interesting topics [NOTE: Pull requests are temporarily disabled until I have a chance to catch up with the existing ones]",
+      "language": null,
+      "topics": [
+        "awesome",
+        "awesome-list",
+        "lists",
+        "resources",
+        "unicorns"
+      ],
+      "stargazers_count": 554092,
+      "forks_count": 39124,
+      "pushed_at": "2026-09-02T02:10:47Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "sindresorhus",
+        "avatar_url": "https://avatars.githubusercontent.com/u/170270?v=4"
+      },
+      "license": {
+        "spdx_id": "CC0-1.0"
+      }
+    },
+    "channels": [
+      "学习",
+      "开发"
+    ],
+    "title": "把 GitHub 当成一座分类图书馆",
+    "body": "先选主题，再沿着每个主题的清单继续读。这里收录了很多独立维护的资源目录，既有编程语言和框架，也有写作、音乐与科学。",
+    "images": [],
+    "ratio": 1.41
+  },
+  {
+    "project": {
+      "full_name": "ollama/ollama",
+      "description": "Get up and running with Inkling, Kimi, GLM, MiniMax, DeepSeek, gpt-oss, Qwen, Gemma and other models.",
+      "language": "Go",
+      "topics": [
+        "deepseek",
+        "gemma",
+        "glm",
+        "go",
+        "golang",
+        "gpt-oss",
+        "llama",
+        "llm",
+        "llms",
+        "minimax",
+        "mistral",
+        "muse",
+        "ollama",
+        "qwen"
+      ],
+      "stargazers_count": 190475,
+      "forks_count": 19664,
+      "pushed_at": "2026-12-17T08:41:47Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "ollama",
+        "avatar_url": "https://avatars.githubusercontent.com/u/151674099?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "AI",
+      "开发"
+    ],
+    "title": "在自己的电脑上跑一个聊天模型",
+    "body": "选一个适合内存大小的模型，下载后就能在终端对话。Ollama 也提供本地接口，可以接进自己的笔记工具。先确认模型大小与硬件要求。",
+    "images": [],
+    "ratio": 1.1
+  },
+  {
+    "project": {
+      "full_name": "nikitabobko/AeroSpace",
+      "description": "AeroSpace is an i3-like tiling window manager for macOS",
+      "language": "Swift",
+      "topics": [
+        "apple",
+        "i3",
+        "i3wm",
+        "mac",
+        "macos",
+        "swift",
+        "tiling",
+        "tiling-window-manager",
+        "window-manager"
+      ],
+      "stargazers_count": 24134,
+      "forks_count": 877,
+      "pushed_at": "2026-12-16T13:01:36Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "nikitabobko",
+        "avatar_url": "https://avatars.githubusercontent.com/u/20517828?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "苹果",
+      "效率"
+    ],
+    "title": "不用鼠标，让 Mac 窗口自动排好队",
+    "body": "左边写代码，右边看文档。AeroSpace 用树状布局来管理工作区，切换、移动和调整窗口都可以绑到键盘上。",
+    "images": [],
+    "ratio": 1.32
+  },
+  {
+    "project": {
+      "full_name": "zed-industries/zed",
+      "description": "Code at the speed of thought – Zed is a high-performance, multiplayer code editor from the creators of Atom and Tree-sitter.",
+      "language": "Rust",
+      "topics": [
+        "gpui",
+        "rust-lang",
+        "text-editor",
+        "zed"
+      ],
+      "stargazers_count": 97092,
+      "forks_count": 12173,
+      "pushed_at": "2026-12-17T11:54:35Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "zed-industries",
+        "avatar_url": "https://avatars.githubusercontent.com/u/79345384?v=4"
+      },
+      "license": {
+        "spdx_id": "NOASSERTION"
+      }
+    },
+    "channels": [
+      "开发",
+      "效率"
+    ],
+    "title": "用 Rust 做一款能一起写代码的编辑器",
+    "body": "在同一个项目里跟随队友的光标，一起排查问题。Zed 的仓库也包含了构建它的图形界面框架 GPUI。",
+    "images": [
+      "zed.png"
+    ],
+    "ratio": 1.05
+  },
+  {
+    "project": {
+      "full_name": "shadcn-ui/ui",
+      "description": "Composable, accessible components with thoughtful defaults. Build your own component library with code you can customize, extend, and make your own.",
+      "language": "TypeScript",
+      "topics": [
+        "ai",
+        "base-ui",
+        "components",
+        "gen-ui",
+        "generative-ai",
+        "generative-ui",
+        "laravel",
+        "nextjs",
+        "radix-ui",
+        "react",
+        "react-aria",
+        "react-aria-components",
+        "shadcn",
+        "tailwindcss",
+        "tanstack",
+        "ui",
+        "vite"
+      ],
+      "stargazers_count": 130863,
+      "forks_count": 11099,
+      "pushed_at": "2026-12-16T21:06:15Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "shadcn-ui",
+        "avatar_url": "https://avatars.githubusercontent.com/u/139895814?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "设计",
+      "开发"
+    ],
+    "title": "好看的界面组件，直接拿来改",
+    "body": "从一个按钮或对话框开始，把实现代码放进自己的项目，再调整间距、颜色和交互。shadcn/ui 适合研究可组合的前端组件。",
+    "images": [],
+    "ratio": 1.34
+  },
+  {
+    "project": {
+      "full_name": "Stirling-Tools/Stirling-PDF",
+      "description": "#1 PDF Application on GitHub that lets you edit PDFs on any device anywhere",
+      "language": "TypeScript",
+      "topics": [
+        "docker",
+        "hacktoberfest",
+        "java",
+        "pdf",
+        "pdf-converter",
+        "pdf-editor",
+        "pdf-manipulation",
+        "pdf-merger",
+        "pdf-ocr",
+        "pdf-tools",
+        "pdf-web-apps",
+        "pdfmerger",
+        "self-hosted"
+      ],
+      "stargazers_count": 99069,
+      "forks_count": 8883,
+      "pushed_at": "2026-12-17T14:01:44Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "Stirling-Tools",
+        "avatar_url": "https://avatars.githubusercontent.com/u/139791695?v=4"
+      },
+      "license": {
+        "spdx_id": "NOASSERTION"
+      }
+    },
+    "channels": [
+      "效率",
+      "工具"
+    ],
+    "title": "把 PDF 拆分、合并和压缩放在一起",
+    "body": "给扫描件调顺序、旋转页面，或提取其中几页，都可以在同一个工具里完成。处理私密文件时，先确认使用的是自己信任的实例。",
+    "images": [
+      "stirling.png"
+    ],
+    "ratio": 1.17
+  },
+  {
+    "project": {
+      "full_name": "home-assistant/core",
+      "description": ":house_with_garden: Open source home automation that puts local control and privacy first.",
+      "language": "Python",
+      "topics": [
+        "asyncio",
+        "hacktoberfest",
+        "home-automation",
+        "internet-of-things",
+        "iot",
+        "mqtt",
+        "python",
+        "raspberry-pi"
+      ],
+      "stargazers_count": 92960,
+      "forks_count": 39551,
+      "pushed_at": "2026-12-17T14:04:46Z",
+      "default_branch": "dev",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "home-assistant",
+        "avatar_url": "https://avatars.githubusercontent.com/u/13844975?v=4"
+      },
+      "license": {
+        "spdx_id": "Apache-2.0"
+      }
+    },
+    "channels": [
+      "硬件",
+      "效率"
+    ],
+    "title": "让家里的灯跟着日落自动亮起",
+    "body": "把不同品牌的设备接进 Home Assistant，用时间、传感器或状态变化触发自动化。这个仓库是核心服务，可从 integrations 相关代码读起。",
+    "images": [],
+    "ratio": 0.98
+  },
+  {
+    "project": {
+      "full_name": "SunshineStream/Sunshine",
+      "description": "Self-hosted game stream host for Moonlight.",
+      "language": "C++",
+      "topics": [
+        "game-stream",
+        "game-streaming",
+        "game-streaming-server",
+        "geforce-experience",
+        "moonlight",
+        "remote-desktop"
+      ],
+      "stargazers_count": 44999,
+      "forks_count": 2580,
+      "pushed_at": "2026-12-17T13:40:36Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "SunshineStream",
+        "avatar_url": "https://avatars.githubusercontent.com/u/96252163?v=4"
+      },
+      "license": {
+        "spdx_id": "GPL-3.0"
+      }
+    },
+    "channels": [
+      "游戏",
+      "影音"
+    ],
+    "title": "把游戏电脑串流到客厅大屏",
+    "body": "在游戏电脑上运行 Sunshine，用 Moonlight 在另一台设备接收画面和声音。实际体验取决于网络延迟、编码能力和分辨率。",
+    "images": [],
+    "ratio": 1.16
+  },
+  {
+    "project": {
+      "full_name": "microsoft/PowerToys",
+      "description": "Microsoft PowerToys is a collection of utilities that supercharge productivity and customization on Windows",
+      "language": "C",
+      "topics": [
+        "advanced-paste",
+        "color-picker",
+        "command-palette",
+        "desktop",
+        "fancyzones",
+        "keyboard-manager",
+        "microsoft-powertoys",
+        "powerrename",
+        "powertoys",
+        "windows",
+        "windows-10",
+        "windows-11"
+      ],
+      "stargazers_count": 142461,
+      "forks_count": 8773,
+      "pushed_at": "2026-12-17T13:48:09Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "microsoft",
+        "avatar_url": "https://avatars.githubusercontent.com/u/6154722?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "效率",
+      "工具"
+    ],
+    "title": "Windows 里那些好用的小工具",
+    "body": "给超宽屏划分固定窗口区域，批量重命名文件，或从图片里提取文字。PowerToys 把很多日常小需求放进同一个工具箱。",
+    "images": [],
+    "ratio": 1.23
+  },
+  {
+    "project": {
+      "full_name": "jellyfin/jellyfin",
+      "description": "The Free Software Media System - Server Backend & API",
+      "language": "C#",
+      "topics": [
+        "csharp",
+        "dotnet",
+        "hacktoberfest",
+        "jellyfin"
+      ],
+      "stargazers_count": 60607,
+      "forks_count": 6013,
+      "pushed_at": "2026-12-15T16:47:18Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "jellyfin",
+        "avatar_url": "https://avatars.githubusercontent.com/u/45698031?v=4"
+      },
+      "license": {
+        "spdx_id": "GPL-2.0"
+      }
+    },
+    "channels": [
+      "影音",
+      "工具"
+    ],
+    "title": "用家里的硬盘搭一个私人影院",
+    "body": "把自己的电影、剧集和音乐整理成媒体库，在电视、手机和浏览器间接着看。服务端负责管理媒体和转码，客户端可以单独选择。",
+    "images": [],
+    "ratio": 1.08
+  },
+  {
+    "project": {
+      "full_name": "rustdesk/rustdesk",
+      "description": "An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer.",
+      "language": "Rust",
+      "topics": [
+        "android",
+        "anydesk",
+        "dart",
+        "flatpak",
+        "flutter",
+        "flutter-apps",
+        "ios",
+        "linux",
+        "macos",
+        "p2p",
+        "rdp",
+        "remote-control",
+        "remote-desktop",
+        "rust",
+        "rust-lang",
+        "teamviewer",
+        "vnc",
+        "wayland",
+        "windows"
+      ],
+      "stargazers_count": 135987,
+      "forks_count": 22428,
+      "pushed_at": "2026-12-17T14:06:31Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "rustdesk",
+        "avatar_url": "https://avatars.githubusercontent.com/u/71636191?v=4"
+      },
+      "license": {
+        "spdx_id": "AGPL-3.0"
+      }
+    },
+    "channels": [
+      "效率",
+      "工具"
+    ],
+    "title": "远程操作另一台电脑，也能自己搭服务",
+    "body": "RustDesk 支持跨平台远程桌面。可以先在自己的设备之间试用，再研究如何配置自托管的连接和中继服务。",
+    "images": [
+      "rustdesk.png"
+    ],
+    "ratio": 1.3
+  },
+  {
+    "project": {
+      "full_name": "Koenkk/zigbee2mqtt",
+      "description": "Zigbee 🐝 to MQTT bridge 🌉, get rid of your proprietary Zigbee bridges 🔨",
+      "language": "TypeScript",
+      "topics": [
+        "hacktoberfest"
+      ],
+      "stargazers_count": 15933,
+      "forks_count": 2082,
+      "pushed_at": "2026-12-16T15:23:54Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "Koenkk",
+        "avatar_url": "https://avatars.githubusercontent.com/u/2892853?v=4"
+      },
+      "license": {
+        "spdx_id": "GPL-3.0"
+      }
+    },
+    "channels": [
+      "硬件",
+      "开发"
+    ],
+    "title": "让不同品牌的智能开关说同一种话",
+    "body": "用兼容的协调器接入 Zigbee 传感器，再把事件交给 MQTT。适合想让家里不同品牌的智能设备一起工作的玩家。",
+    "images": [],
+    "ratio": 1.08
+  },
+  {
+    "project": {
+      "full_name": "KiCad/kicad-source-mirror",
+      "description": "This is an active mirror of the KiCad development branch, which is hosted at GitLab (updated every time something is pushed). Pull requests on GitHub are not accepted or watched.",
+      "language": "C++",
+      "topics": [
+        "cad",
+        "eda",
+        "electronics",
+        "engineering",
+        "kicad",
+        "linux",
+        "macos",
+        "pcb",
+        "schematic",
+        "windows",
+        "wxwidgets"
+      ],
+      "stargazers_count": 3312,
+      "forks_count": 829,
+      "pushed_at": "2026-12-17T13:21:03Z",
+      "default_branch": "master",
+      "has_issues": false,
+      "archived": false,
+      "owner": {
+        "login": "KiCad",
+        "avatar_url": "https://avatars.githubusercontent.com/u/3374914?v=4"
+      },
+      "license": {
+        "spdx_id": "GPL-3.0"
+      }
+    },
+    "channels": [
+      "硬件",
+      "设计"
+    ],
+    "title": "从原理图到电路板，看看 KiCad 的源码",
+    "body": "想做一块自定义键盘？KiCad 能帮你画原理图、布线和检查电路板。这里是 GitHub 上的源码镜像，主要开发在 GitLab 进行。",
+    "images": [],
+    "ratio": 1.23
+  },
+  {
+    "project": {
+      "full_name": "astral-sh/ruff",
+      "description": "An extremely fast Python linter and code formatter, written in Rust.",
+      "language": "Rust",
+      "topics": [
+        "linter",
+        "pep8",
+        "python",
+        "python3",
+        "ruff",
+        "rust",
+        "rustpython",
+        "static-analysis",
+        "static-code-analysis",
+        "style-guide",
+        "styleguide"
+      ],
+      "stargazers_count": 51970,
+      "forks_count": 2866,
+      "pushed_at": "2026-12-17T13:35:40Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "astral-sh",
+        "avatar_url": "https://avatars.githubusercontent.com/u/115962839?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "开发",
+      "效率"
+    ],
+    "title": "保存时就把 Python 代码整理好",
+    "body": "把代码检查与格式化放进同一个工具，用项目配置约定风格。Ruff 用 Rust 编写，可以在编辑器、命令行和自动化流程里使用。",
+    "images": [],
+    "ratio": 1.39
+  },
+  {
+    "project": {
+      "full_name": "raycast/extensions",
+      "description": "Everything you need to extend Raycast.",
+      "language": "TypeScript",
+      "topics": [],
+      "stargazers_count": 7899,
+      "forks_count": 8203,
+      "pushed_at": "2026-12-17T14:05:18Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "raycast",
+        "avatar_url": "https://avatars.githubusercontent.com/u/58117316?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "苹果",
+      "效率",
+      "开发"
+    ],
+    "title": "给 Raycast 加几个自己的快捷操作",
+    "body": "搜一条日程、查一个单词、打开最近编辑的文档。这个仓库包含大量扩展，可以从小功能入手，读懂后改一个自己的版本。",
+    "images": [],
+    "ratio": 1.15
+  },
+  {
+    "project": {
+      "full_name": "penpot/penpot",
+      "description": "Penpot: The open-source design platform for Product teams that need scalable collaboration.",
+      "language": "Clojure",
+      "topics": [
+        "clojure",
+        "clojurescript",
+        "design",
+        "prototyping",
+        "ui",
+        "ux-design",
+        "ux-experience"
+      ],
+      "stargazers_count": 63574,
+      "forks_count": 4577,
+      "pushed_at": "2026-12-17T13:54:36Z",
+      "default_branch": "develop",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "penpot",
+        "avatar_url": "https://avatars.githubusercontent.com/u/30179644?v=4"
+      },
+      "license": {
+        "spdx_id": "MPL-2.0"
+      }
+    },
+    "channels": [
+      "设计",
+      "开发"
+    ],
+    "title": "设计和开发一起用的开源原型工具",
+    "body": "把页面拆成组件，用弹性布局调整不同宽度下的排版，交付时还能检查设计属性。Penpot 在浏览器中工作，也支持自己部署。",
+    "images": [],
+    "ratio": 1.05
+  },
+  {
+    "project": {
+      "full_name": "Open-LLM-VTuber/Open-LLM-VTuber",
+      "description": "Talk to any LLM with hands-free voice interaction, voice interruption, and Live2D avatar running locally across platforms",
+      "language": "Python",
+      "topics": [
+        "ai",
+        "ai-companion",
+        "ai-vtuber",
+        "ai-waifu",
+        "chatbots",
+        "live2d",
+        "live2d-web",
+        "llm",
+        "neuro-sama",
+        "ollama"
+      ],
+      "stargazers_count": 15321,
+      "forks_count": 1890,
+      "pushed_at": "2026-05-15T07:18:04Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "Open-LLM-VTuber",
+        "avatar_url": "https://avatars.githubusercontent.com/u/193920693?v=4"
+      },
+      "license": {
+        "spdx_id": "NOASSERTION"
+      }
+    },
+    "channels": [
+      "AI",
+      "影音"
+    ],
+    "title": "做一个可以随时打断的语音伙伴",
+    "body": "把语音识别、语言模型、语音合成和 Live2D 形象接起来，就能和屏幕里的角色对话。不同组件可以按设备条件单独配置。",
+    "images": [],
+    "ratio": 1.26
+  },
+  {
+    "project": {
+      "full_name": "FreeCAD/FreeCAD",
+      "description": "Official source code of FreeCAD, a free and opensource multiplatform 3D parametric modeler.",
+      "language": "C++",
+      "topics": [
+        "3d",
+        "3d-printing",
+        "architecture",
+        "bim",
+        "cad",
+        "cam",
+        "civil-engineering",
+        "coin",
+        "engineering",
+        "fem",
+        "freecad",
+        "linux",
+        "macos",
+        "mechanical-engineering",
+        "opencascade",
+        "windows"
+      ],
+      "stargazers_count": 36655,
+      "forks_count": 6611,
+      "pushed_at": "2026-12-17T10:44:42Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "FreeCAD",
+        "avatar_url": "https://avatars.githubusercontent.com/u/2306237?v=4"
+      },
+      "license": {
+        "spdx_id": "LGPL-2.1"
+      }
+    },
+    "channels": [
+      "硬件",
+      "设计"
+    ],
+    "title": "在电脑里先试装一个 3D 打印支架",
+    "body": "给草图加上尺寸约束，再拉伸成实体。修改参数时，后续几何也会一起更新。适合做外壳、支架和小零件。",
+    "images": [],
+    "ratio": 1.18
+  },
+  {
+    "project": {
+      "full_name": "sketch-hq/SketchAPI",
+      "description": "The JavaScript plugin library embedded in Sketch",
+      "language": "JavaScript",
+      "topics": [
+        "sketch",
+        "sketch-plugin"
+      ],
+      "stargazers_count": 855,
+      "forks_count": 130,
+      "pushed_at": "2026-12-10T11:03:37Z",
+      "default_branch": "develop",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "sketch-hq",
+        "avatar_url": "https://avatars.githubusercontent.com/u/4498264?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "设计",
+      "苹果",
+      "开发"
+    ],
+    "title": "把重复的设计操作写成 Sketch 插件",
+    "body": "用 JavaScript 读写画板、图层和选区。先试试批量改名，再把自己的设计规范写成可重复执行的检查。",
+    "images": [],
+    "ratio": 1.34
+  },
+  {
+    "project": {
+      "full_name": "public-apis/public-apis",
+      "description": "A collective list of free APIs",
+      "language": "Python",
+      "topics": [
+        "api",
+        "apis",
+        "dataset",
+        "development",
+        "free",
+        "list",
+        "lists",
+        "open-source",
+        "public",
+        "public-api",
+        "public-apis",
+        "resources",
+        "software"
+      ],
+      "stargazers_count": 505251,
+      "forks_count": 57416,
+      "pushed_at": "2026-12-13T19:53:29Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "public-apis",
+        "avatar_url": "https://avatars.githubusercontent.com/u/51121562?v=4"
+      },
+      "license": {
+        "spdx_id": "MIT"
+      }
+    },
+    "channels": [
+      "开发",
+      "学习",
+      "工具"
+    ],
+    "title": "做小应用之前，先找一找能用的 API",
+    "body": "天气、地图、书籍、音乐……这个清单按主题整理公开接口，还列出认证方式与 HTTPS 支持情况。选好接口后，到提供方文档核对配额和使用条件。",
+    "images": [],
+    "ratio": 1.28
+  },
+  {
+    "project": {
+      "full_name": "codecrafters-io/build-your-own-x",
+      "description": "Master programming by recreating your favorite technologies from scratch.",
+      "language": "Markdown",
+      "topics": [
+        "awesome-list",
+        "free",
+        "programming",
+        "tutorial-code",
+        "tutorial-exercises",
+        "tutorials"
+      ],
+      "stargazers_count": 569694,
+      "forks_count": 53150,
+      "pushed_at": "2026-11-19T05:32:02Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "codecrafters-io",
+        "avatar_url": "https://avatars.githubusercontent.com/u/58904235?v=4"
+      },
+      "license": null
+    },
+    "channels": [
+      "学习",
+      "开发"
+    ],
+    "title": "从零做一个自己的数据库或小型搜索引擎",
+    "body": "选一个熟悉的工具，跟着教程拆开最核心的部分，再亲手把它实现出来。这里按技术类型整理了很多教程，数据库、命令行和渲染器都能找到。",
+    "images": [],
+    "ratio": 1.1
+  },
+  {
+    "project": {
+      "full_name": "freeCodeCamp/freeCodeCamp",
+      "description": "freeCodeCamp.org's open-source codebase and curriculum. Learn math, programming, and computer science for free.",
+      "language": "TypeScript",
+      "topics": [
+        "careers",
+        "certification",
+        "community",
+        "curriculum",
+        "d3",
+        "education",
+        "freecodecamp",
+        "javascript",
+        "learn-to-code",
+        "math",
+        "nodejs",
+        "nonprofits",
+        "programming",
+        "react",
+        "teachers"
+      ],
+      "stargazers_count": 460325,
+      "forks_count": 46906,
+      "pushed_at": "2026-12-17T08:23:45Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "freeCodeCamp",
+        "avatar_url": "https://avatars.githubusercontent.com/u/9892522?v=4"
+      },
+      "license": {
+        "spdx_id": "BSD-3-Clause"
+      }
+    },
+    "channels": [
+      "学习",
+      "开发"
+    ],
+    "title": "从第一个网页开始，边写代码边学编程",
+    "body": "从简短的交互练习出发，再通过项目把多个知识点串起来。仓库同时包含课程内容与学习平台的实现，可以对照自己的学习过程阅读源码。",
+    "images": [],
+    "ratio": 1.35
+  },
+  {
+    "project": {
+      "full_name": "EbookFoundation/free-programming-books",
+      "description": ":books: Freely available programming books",
+      "language": "Python",
+      "topics": [
+        "books",
+        "education",
+        "hacktoberfest",
+        "list",
+        "resource"
+      ],
+      "stargazers_count": 403920,
+      "forks_count": 67362,
+      "pushed_at": "2026-12-17T04:14:19Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "EbookFoundation",
+        "avatar_url": "https://avatars.githubusercontent.com/u/14127308?v=4"
+      },
+      "license": {
+        "spdx_id": "CC-BY-4.0"
+      }
+    },
+    "channels": [
+      "学习",
+      "开发"
+    ],
+    "title": "按语言找免费编程书，这份书单值得收藏",
+    "body": "先选阅读语言，再选技术栈。除了电子书，这个目录还整理了开放课程和互动练习。遇到感兴趣的书，记得先打开链接确认版本。",
+    "images": [],
+    "ratio": 1.24
+  },
+  {
+    "project": {
+      "full_name": "donnemartin/system-design-primer",
+      "description": "Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards.",
+      "language": "Python",
+      "topics": [
+        "design",
+        "design-patterns",
+        "design-system",
+        "development",
+        "interview",
+        "interview-practice",
+        "interview-questions",
+        "programming",
+        "python",
+        "system",
+        "web",
+        "web-application",
+        "webapp"
+      ],
+      "stargazers_count": 380668,
+      "forks_count": 59537,
+      "pushed_at": "2026-09-15T01:10:09Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "donnemartin",
+        "avatar_url": "https://avatars.githubusercontent.com/u/5458997?v=4"
+      },
+      "license": {
+        "spdx_id": "NOASSERTION"
+      }
+    },
+    "channels": [
+      "学习",
+      "开发"
+    ],
+    "title": "一张系统设计地图，复习缓存和负载均衡",
+    "body": "先看整体架构，再分开读数据库、缓存和消息队列。目录里有不少例题，适合对照自己的设计，看看哪里还需要分析取舍。",
+    "images": [],
+    "ratio": 1.12
+  },
+  {
+    "project": {
+      "full_name": "nilbuild/developer-roadmap",
+      "description": "Interactive roadmaps, guides and other educational content to help developers grow in their careers.",
+      "language": "TypeScript",
+      "topics": [
+        "angular-roadmap",
+        "backend-roadmap",
+        "blockchain-roadmap",
+        "computer-science",
+        "dba-roadmap",
+        "developer-roadmap",
+        "devops-roadmap",
+        "frontend-roadmap",
+        "go-roadmap",
+        "java-roadmap",
+        "javascript-roadmap",
+        "nodejs-roadmap",
+        "python-roadmap",
+        "qa-roadmap",
+        "react-roadmap",
+        "roadmap",
+        "software-architect-roadmap",
+        "vue-roadmap"
+      ],
+      "stargazers_count": 373977,
+      "forks_count": 45503,
+      "pushed_at": "2026-12-16T17:26:40Z",
+      "default_branch": "master",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "nilbuild",
+        "avatar_url": "https://avatars.githubusercontent.com/u/4921183?v=4"
+      },
+      "license": {
+        "spdx_id": "NOASSERTION"
+      }
+    },
+    "channels": [
+      "学习",
+      "开发"
+    ],
+    "title": "想转到新方向，先看这张技术路线图",
+    "body": "把一个岗位需要的知识拆成一组互相关联的节点。可以从自己已经熟悉的部分出发，顺着图补齐基础，再选几个项目动手验证。",
+    "images": [],
+    "ratio": 1.29
+  },
+  {
+    "project": {
+      "full_name": "jwasham/coding-interview-university",
+      "description": "A complete computer science study plan to become a software engineer.",
+      "language": null,
+      "topics": [
+        "algorithm",
+        "algorithms",
+        "coding-interview",
+        "coding-interviews",
+        "computer-science",
+        "data-structures",
+        "interview",
+        "interview-prep",
+        "interview-preparation",
+        "programming-interviews",
+        "software-engineering",
+        "study-plan"
+      ],
+      "stargazers_count": 365828,
+      "forks_count": 85219,
+      "pushed_at": "2026-11-07T16:03:02Z",
+      "default_branch": "main",
+      "has_issues": true,
+      "archived": false,
+      "owner": {
+        "login": "jwasham",
+        "avatar_url": "https://avatars.githubusercontent.com/u/3771963?v=4"
+      },
+      "license": {
+        "spdx_id": "CC-BY-SA-4.0"
+      }
+    },
+    "channels": [
+      "学习",
+      "开发"
+    ],
+    "title": "把计算机基础拆成每天能完成的学习清单",
+    "body": "从复杂度、数据结构和算法开始，沿着清单逐项练习。每一节都能找到进一步阅读的材料，可以按自己的时间删减。",
+    "images": [],
+    "ratio": 1.15
+  },
+  {
+    "project": {
+      "full_name": "awesome-selfhosted/awesome-selfhosted",
+      "description": "A list of Free Software network services and web applications which can be hosted on your own servers",
+      "language": null,
+      "topics": [
+        "awesome",
+        "awesome-list",
+        "cloud",
+        "free-software",
+        "hosting",
+        "privacy",
+        "self-hosted",
+        "selfhosted"
+      ],
+      "stargazers_count": 347053,
+      "forks_count": 16182,
+      "pushed_at": "2026-12-16T16:01:48Z",
+      "default_branch": "master",
+      "has_issues": false,
+      "archived": false,
+      "owner": {
+        "login": "awesome-selfhosted",
+        "avatar_url": "https://avatars.githubusercontent.com/u/24270415?v=4"
+      },
+      "license": {
+        "spdx_id": "NOASSERTION"
+      }
+    },
+    "channels": [
+      "效率",
+      "工具"
+    ],
+    "title": "想折腾家庭服务器，先翻翻这份软件目录",
+    "body": "从个人相册、笔记到日历，先按用途挑几个候选项目，再比较部署方式和维护成本。每条记录都附有来源，方便继续看上游说明。",
+    "images": [],
+    "ratio": 1.32
+  }
+]

@@ -1,0 +1,467 @@
+[
+  {
+    "full_name": "codecrafters-io/build-your-own-x",
+    "description": "Master programming by recreating your favorite technologies from scratch.",
+    "language": "Markdown",
+    "topics": [
+      "awesome-list",
+      "free",
+      "programming",
+      "tutorial-code",
+      "tutorial-exercises",
+      "tutorials"
+    ],
+    "stargazers_count": 569694,
+    "forks_count": 53150,
+    "pushed_at": "2026-11-19T05:32:02Z",
+    "default_branch": "master",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "codecrafters-io",
+      "avatar_url": "https://avatars.githubusercontent.com/u/58904235?v=4"
+    },
+    "license": null
+  },
+  {
+    "full_name": "sindresorhus/awesome",
+    "description": "😎 Awesome lists about all kinds of interesting topics [NOTE: Pull requests are temporarily disabled until I have a chance to catch up with the existing ones]",
+    "language": null,
+    "topics": [
+      "awesome",
+      "awesome-list",
+      "lists",
+      "resources",
+      "unicorns"
+    ],
+    "stargazers_count": 554092,
+    "forks_count": 39124,
+    "pushed_at": "2026-09-02T02:10:47Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "sindresorhus",
+      "avatar_url": "https://avatars.githubusercontent.com/u/170270?v=4"
+    },
+    "license": {
+      "spdx_id": "CC0-1.0"
+    }
+  },
+  {
+    "full_name": "public-apis/public-apis",
+    "description": "A collective list of free APIs",
+    "language": "Python",
+    "topics": [
+      "api",
+      "apis",
+      "dataset",
+      "development",
+      "free",
+      "list",
+      "lists",
+      "open-source",
+      "public",
+      "public-api",
+      "public-apis",
+      "resources",
+      "software"
+    ],
+    "stargazers_count": 505251,
+    "forks_count": 57416,
+    "pushed_at": "2026-12-13T19:53:29Z",
+    "default_branch": "master",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "public-apis",
+      "avatar_url": "https://avatars.githubusercontent.com/u/51121562?v=4"
+    },
+    "license": {
+      "spdx_id": "MIT"
+    }
+  },
+  {
+    "full_name": "morluto/rea",
+    "description": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools",
+    "language": "TypeScript",
+    "topics": [
+      "agent-skills",
+      "ai",
+      "android",
+      "claude-code",
+      "cli",
+      "cpp",
+      "dsh-plugin",
+      "html",
+      "java",
+      "javascript",
+      "linux",
+      "mcp",
+      "nodejs",
+      "python",
+      "rea",
+      "react",
+      "rust",
+      "security",
+      "touhou",
+      "typescript"
+    ],
+    "stargazers_count": 502531,
+    "forks_count": 120352,
+    "pushed_at": "2026-12-17T14:19:40Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "morluto",
+      "avatar_url": "https://avatars.githubusercontent.com/u/76467478?v=4"
+    },
+    "license": {
+      "spdx_id": "MIT"
+    }
+  },
+  {
+    "full_name": "freeCodeCamp/freeCodeCamp",
+    "description": "freeCodeCamp.org's open-source codebase and curriculum. Learn math, programming, and computer science for free.",
+    "language": "TypeScript",
+    "topics": [
+      "careers",
+      "certification",
+      "community",
+      "curriculum",
+      "d3",
+      "education",
+      "freecodecamp",
+      "javascript",
+      "learn-to-code",
+      "math",
+      "nodejs",
+      "nonprofits",
+      "programming",
+      "react",
+      "teachers"
+    ],
+    "stargazers_count": 460325,
+    "forks_count": 46906,
+    "pushed_at": "2026-12-17T08:23:45Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "freeCodeCamp",
+      "avatar_url": "https://avatars.githubusercontent.com/u/9892522?v=4"
+    },
+    "license": {
+      "spdx_id": "BSD-3-Clause"
+    }
+  },
+  {
+    "full_name": "EbookFoundation/free-programming-books",
+    "description": ":books: Freely available programming books",
+    "language": "Python",
+    "topics": [
+      "books",
+      "education",
+      "hacktoberfest",
+      "list",
+      "resource"
+    ],
+    "stargazers_count": 403920,
+    "forks_count": 67362,
+    "pushed_at": "2026-12-17T04:14:19Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "EbookFoundation",
+      "avatar_url": "https://avatars.githubusercontent.com/u/14127308?v=4"
+    },
+    "license": {
+      "spdx_id": "CC-BY-4.0"
+    }
+  },
+  {
+    "full_name": "openclaw/openclaw",
+    "description": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 ",
+    "language": "TypeScript",
+    "topics": [
+      "ai",
+      "assistant",
+      "crustacean",
+      "molty",
+      "openclaw",
+      "own-your-data",
+      "personal"
+    ],
+    "stargazers_count": 396350,
+    "forks_count": 83236,
+    "pushed_at": "2026-12-17T14:20:29Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "openclaw",
+      "avatar_url": "https://avatars.githubusercontent.com/u/252820863?v=4"
+    },
+    "license": {
+      "spdx_id": "MIT"
+    }
+  },
+  {
+    "full_name": "donnemartin/system-design-primer",
+    "description": "Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards.",
+    "language": "Python",
+    "topics": [
+      "design",
+      "design-patterns",
+      "design-system",
+      "development",
+      "interview",
+      "interview-practice",
+      "interview-questions",
+      "programming",
+      "python",
+      "system",
+      "web",
+      "web-application",
+      "webapp"
+    ],
+    "stargazers_count": 380668,
+    "forks_count": 59537,
+    "pushed_at": "2026-09-15T01:10:09Z",
+    "default_branch": "master",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "donnemartin",
+      "avatar_url": "https://avatars.githubusercontent.com/u/5458997?v=4"
+    },
+    "license": {
+      "spdx_id": "NOASSERTION"
+    }
+  },
+  {
+    "full_name": "nilbuild/developer-roadmap",
+    "description": "Interactive roadmaps, guides and other educational content to help developers grow in their careers.",
+    "language": "TypeScript",
+    "topics": [
+      "angular-roadmap",
+      "backend-roadmap",
+      "blockchain-roadmap",
+      "computer-science",
+      "dba-roadmap",
+      "developer-roadmap",
+      "devops-roadmap",
+      "frontend-roadmap",
+      "go-roadmap",
+      "java-roadmap",
+      "javascript-roadmap",
+      "nodejs-roadmap",
+      "python-roadmap",
+      "qa-roadmap",
+      "react-roadmap",
+      "roadmap",
+      "software-architect-roadmap",
+      "vue-roadmap"
+    ],
+    "stargazers_count": 373977,
+    "forks_count": 45503,
+    "pushed_at": "2026-12-16T17:26:40Z",
+    "default_branch": "master",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "nilbuild",
+      "avatar_url": "https://avatars.githubusercontent.com/u/4921183?v=4"
+    },
+    "license": {
+      "spdx_id": "NOASSERTION"
+    }
+  },
+  {
+    "full_name": "jwasham/coding-interview-university",
+    "description": "A complete computer science study plan to become a software engineer.",
+    "language": null,
+    "topics": [
+      "algorithm",
+      "algorithms",
+      "coding-interview",
+      "coding-interviews",
+      "computer-science",
+      "data-structures",
+      "interview",
+      "interview-prep",
+      "interview-preparation",
+      "programming-interviews",
+      "software-engineering",
+      "study-plan"
+    ],
+    "stargazers_count": 365828,
+    "forks_count": 85219,
+    "pushed_at": "2026-11-07T16:03:02Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "jwasham",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3771963?v=4"
+    },
+    "license": {
+      "spdx_id": "CC-BY-SA-4.0"
+    }
+  },
+  {
+    "full_name": "mattpocock/skills",
+    "description": "Skills for Real Engineers. Straight from my .agents directory.",
+    "language": "Shell",
+    "topics": [],
+    "stargazers_count": 350403,
+    "forks_count": 29718,
+    "pushed_at": "2026-12-17T12:00:34Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "mattpocock",
+      "avatar_url": "https://avatars.githubusercontent.com/u/28293365?v=4"
+    },
+    "license": {
+      "spdx_id": "MIT"
+    }
+  },
+  {
+    "full_name": "awesome-selfhosted/awesome-selfhosted",
+    "description": "A list of Free Software network services and web applications which can be hosted on your own servers",
+    "language": null,
+    "topics": [
+      "awesome",
+      "awesome-list",
+      "cloud",
+      "free-software",
+      "hosting",
+      "privacy",
+      "self-hosted",
+      "selfhosted"
+    ],
+    "stargazers_count": 347053,
+    "forks_count": 16182,
+    "pushed_at": "2026-12-16T16:01:48Z",
+    "default_branch": "master",
+    "has_issues": false,
+    "archived": false,
+    "owner": {
+      "login": "awesome-selfhosted",
+      "avatar_url": "https://avatars.githubusercontent.com/u/24270415?v=4"
+    },
+    "license": {
+      "spdx_id": "NOASSERTION"
+    }
+  },
+  {
+    "full_name": "vinta/awesome-python",
+    "description": "The definitive list that answers \"I want to do X in Python, which tool should I use?\"",
+    "language": "Python",
+    "topics": [
+      "awesome",
+      "awesome-list",
+      "python",
+      "python-frameworks",
+      "python-libraries",
+      "python-tools"
+    ],
+    "stargazers_count": 340613,
+    "forks_count": 29248,
+    "pushed_at": "2026-12-10T19:51:30Z",
+    "default_branch": "master",
+    "has_issues": false,
+    "archived": false,
+    "owner": {
+      "login": "vinta",
+      "avatar_url": "https://avatars.githubusercontent.com/u/652070?v=4"
+    },
+    "license": {
+      "spdx_id": "NOASSERTION"
+    }
+  },
+  {
+    "full_name": "obra/superpowers",
+    "description": "An agentic skills framework & software development methodology that works.",
+    "language": "Shell",
+    "topics": [
+      "ai",
+      "brainstorming",
+      "coding",
+      "obra",
+      "sdlc",
+      "skills",
+      "subagent-driven-development",
+      "superpowers"
+    ],
+    "stargazers_count": 339529,
+    "forks_count": 30232,
+    "pushed_at": "2026-12-16T18:56:55Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "obra",
+      "avatar_url": "https://avatars.githubusercontent.com/u/45416?v=4"
+    },
+    "license": {
+      "spdx_id": "MIT"
+    }
+  },
+  {
+    "full_name": "affaan-m/ECC",
+    "description": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.",
+    "language": "JavaScript",
+    "topics": [
+      "ai-agents",
+      "anthropic",
+      "claude",
+      "claude-code",
+      "developer-tools",
+      "llm",
+      "mcp",
+      "productivity"
+    ],
+    "stargazers_count": 324187,
+    "forks_count": 47405,
+    "pushed_at": "2026-12-17T14:07:34Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "archived": false,
+    "owner": {
+      "login": "affaan-m",
+      "avatar_url": "https://avatars.githubusercontent.com/u/124439313?v=4"
+    },
+    "license": {
+      "spdx_id": "MIT"
+    }
+  },
+  {
+    "full_name": "deepseek-ai/deepseek-harness",
+    "description": "DeepSeek Harness: Everything is a Plugin.",
+    "language": "TypeScript",
+    "topics": [
+      "ai-agents",
+      "cordis",
+      "dsh",
+      "dsh-plugin"
+    ],
+    "stargazers_count": 296517,
+    "forks_count": 37296,
+    "pushed_at": "2026-12-17T11:51:47Z",
+    "default_branch": "master",
+    "has_issues": false,
+    "archived": false,
+    "owner": {
+      "login": "deepseek-ai",
+      "avatar_url": "https://avatars.githubusercontent.com/u/148330874?v=4"
+    },
+    "license": {
+      "spdx_id": "MIT"
+    }
+  }
+]

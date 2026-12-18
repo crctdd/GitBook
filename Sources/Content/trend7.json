@@ -1,0 +1,182 @@
+{
+	"meta":
+	[
+		{
+			"name": "repo_name",
+			"type": "LowCardinality(String)"
+		},
+		{
+			"name": "growth",
+			"type": "UInt32"
+		},
+		{
+			"name": "asof",
+			"type": "Nullable(String)"
+		}
+	],
+
+	"data":
+	[
+		{
+			"repo_name": "ccch1mneyyy\/dsh-Go",
+			"growth": 191,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "stablyai\/orca",
+			"growth": 184,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "tiann\/iDroid",
+			"growth": 160,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "wrong-nebula\/sculta",
+			"growth": 153,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "walidboulanouar\/freefall",
+			"growth": 137,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "twobirdsfly\/Hentai-Park",
+			"growth": 126,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Ray-lea\/Argus",
+			"growth": 125,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "skuza-oss\/vodka",
+			"growth": 116,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Koimsurai\/Arke",
+			"growth": 98,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "pingdotgg\/t3code",
+			"growth": 98,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "heygen-com\/hyperframes",
+			"growth": 95,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "DietrichGebert\/ponytail",
+			"growth": 85,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "gelenmedya\/rustyfiles",
+			"growth": 85,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "51bodila\/all-uncensored-ai",
+			"growth": 77,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "hindsightai\/hindsight",
+			"growth": 76,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "magnitudedev\/magnitude",
+			"growth": 75,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "rokartur\/rscode",
+			"growth": 75,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "BaaRai\/ARTEX",
+			"growth": 74,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "Niko1221\/Strata",
+			"growth": 71,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "mksglu\/context-mode",
+			"growth": 71,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "cloudflare\/security-audit-skill",
+			"growth": 66,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "morluto\/rea",
+			"growth": 65,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "LewisOrton\/tailremote",
+			"growth": 62,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "BitterSecurity\/Decepticon",
+			"growth": 59,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "mattpocock\/skills",
+			"growth": 56,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "gary23w\/f-ck_data_brokers",
+			"growth": 54,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "obra\/superpowers",
+			"growth": 51,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "langbot-app\/LangBot",
+			"growth": 50,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "affaan-m\/ECC",
+			"growth": 47,
+			"asof": "2026-12-16 14:59:37"
+		},
+		{
+			"repo_name": "chaonengluo1999-prog\/mmrt",
+			"growth": 47,
+			"asof": "2026-12-16 14:59:37"
+		}
+	],
+
+	"rows": 30,
+
+	"rows_before_limit_at_least": 18554,
+
+	"statistics":
+	{
+		"elapsed": 0.327574049,
+		"rows_read": 556031410,
+		"bytes_read": 3336390525
+	}
+}
