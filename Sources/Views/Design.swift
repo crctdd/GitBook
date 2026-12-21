@@ -9,13 +9,13 @@ extension Color {
     static let ink = Color.primary
 }
 
-/// SwiftUI only supplies pull-to-refresh for a plain ScrollView starting in iOS 16.
+/// Use the UIKit refresh control for plain scroll views on iOS 15–17.
 struct RefreshableScrollView<Content: View>: View {
     let action: @MainActor @Sendable () async -> Void
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        if #available(iOS 16, *) {
+        if #available(iOS 18, *), !usesRefreshControlForTesting {
             ScrollView(content: content).refreshable(action: action)
         } else {
             ScrollView {
@@ -24,6 +24,14 @@ struct RefreshableScrollView<Content: View>: View {
                 }
             }
         }
+    }
+
+    private var usesRefreshControlForTesting: Bool {
+        #if DEBUG
+            ProcessInfo.processInfo.arguments.contains("--test-scroll-refresh-control")
+        #else
+            false
+        #endif
     }
 }
 

@@ -7,6 +7,9 @@
         var failed = false
         func fetch(_ page: Int) async throws -> [Project] {
             try await Task.sleep(nanoseconds: UInt64(page == 1 ? 200 : 2600) * 1_000_000)
+            if page == 1, FetchPolicy.mode == .manual {
+                return [Project(full_name: "sample/refreshed", private: true)]
+            }
             if page == 3 && !failed {
                 failed = true
                 throw URLError(.timedOut)

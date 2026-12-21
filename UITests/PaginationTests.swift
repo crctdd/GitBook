@@ -2,6 +2,32 @@ import XCTest
 
 @MainActor
 final class PaginationTests: XCTestCase {
+    func testPullToRefreshUpdatesTheLatestFeed() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--ui-tests", "--pagination-fixture", "--test-scroll-refresh-control",
+            "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+        ]
+        app.launch()
+        app.buttons["最新"].firstMatch.tap()
+        let first = app.buttons["repo-sample/repo-1"]
+        let updated = app.buttons["repo-sample/refreshed"]
+        XCTAssertTrue(first.waitForExistence(timeout: 8))
+        XCTAssertFalse(updated.exists)
+
+        guard let feed = app.scrollViews.allElementsBoundByIndex.first(where: {
+            $0.isHittable && $0.frame.height > app.frame.height / 2
+        }) else {
+            return XCTFail("找不到首页的纵向列表")
+        }
+        let start = feed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        let end = feed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        start.press(forDuration: 0.1, thenDragTo: end)
+
+        XCTAssertTrue(updated.waitForExistence(timeout: 8))
+        XCTAssertFalse(first.exists)
+    }
+
     func testLatestScroll() throws {
         let app = XCUIApplication()
         app.launchArguments = [

@@ -63,12 +63,13 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Test menu and login on simulator
+      - name: Test refresh, menu and login on simulator
         run: |
           set -euo pipefail
           simulator="$(xcrun simctl list devices available --json | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime for d in devices[runtime] if d["name"].startswith("iPhone")))' )"
           xcodebuild test -project GitBook.xcodeproj -scheme GitBook \
             -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO \
+            -only-testing:GitBookUITests/PaginationTests/testPullToRefreshUpdatesTheLatestFeed \
             -only-testing:GitBookTests/OAuthTests/testDeviceCodeRetriesTemporaryGitHubFailureOnce \
             -only-testing:GitBookUITests/FlowTests/testHomeMenuOpensEachDestination \
             -only-testing:GitBookUITests/AccountTests/testDefaultWebLoginReturnsToProfile \
