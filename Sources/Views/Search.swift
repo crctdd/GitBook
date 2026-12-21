@@ -13,7 +13,8 @@ struct SearchPage: View {
         Story.projects.filter { $0.matches(selection) && (language == "全部语言" || $0.language == language) }
     }
     private var items: [Project] {
-        let all = (matched + results.items).distinct()
+        let fresh = Dictionary(uniqueKeysWithValues: results.items.map { ($0.id, $0) })
+        let all = (matched.map { fresh[$0.id] ?? $0 } + results.items).distinct()
         switch sort {
         case "最多 Star": return all.sorted { ($0.stargazers_count ?? 0) > ($1.stargazers_count ?? 0) }
         case "最近更新": return all.sorted { ($0.pushed_at ?? "") > ($1.pushed_at ?? "") }
@@ -52,7 +53,9 @@ struct SearchPage: View {
                         ], value: $language)
                     Spacer()
                 }.padding(.horizontal, 16).padding(.bottom, 11)
-                ScrollView {
+                RefreshableScrollView {
+                    await FetchPolicy.refresh { await loadResults() }
+                } content: {
                     VStack(spacing: 0) {
                         if items.isEmpty && !results.loading && results.error == nil {
                             CompatUnavailableView.search(text: selection)
@@ -60,7 +63,7 @@ struct SearchPage: View {
                         Waterfall(items: items)
                         Pager(results: results)
                     }
-                }.background(Color.mist)
+                }.background(Color.mist).id([selection, sort, language])
             }
         }
         .navigationTitle("搜索").navigationBarTitleDisplayMode(.inline)
@@ -71,11 +74,14 @@ struct SearchPage: View {
         }
         .task(id: selection + sort + language) {
             try? await Task.sleep(nanoseconds: 300_000_000)
-            guard !selection.isEmpty, !Task.isCancelled else { return }
-            var query = Project.parse(selection).map { "repo:\($0)" } ?? Story.queries[selection] ?? selection
-            if language != "全部语言" { query += " language:\(language)" }
-            await results.start(query, sort: sort == "最多 Star" ? "stars" : sort == "最近更新" ? "updated" : "")
+            await loadResults()
         }
+    }
+    private func loadResults() async {
+        guard !selection.isEmpty, !Task.isCancelled else { return }
+        var query = Project.parse(selection).map { "repo:\($0)" } ?? Story.queries[selection] ?? selection
+        if language != "全部语言" { query += " language:\(language)" }
+        await results.start(query, sort: sort == "最多 Star" ? "stars" : sort == "最近更新" ? "updated" : "")
     }
     private func filter(_ options: [String], value: Binding<String>) -> some View {
         Menu {

@@ -20,6 +20,12 @@ struct GitBookApp: App {
                     let library = Library(file: url, fetchFollowing: { [] })
                     library.edit { $0.account = Account(login: "fixture") }
                     _library = StateObject(wrappedValue: library)
+                } else if ProcessInfo.processInfo.arguments.contains("--saved-refresh-fixture") {
+                    let library = Library(file: url, fetchFollowing: { [] })
+                    library.edit { $0.account = Account(login: "fixture") }
+                    library.save(Project(full_name: "fixture/saved", description: "收藏初始资料", private: true))
+                    library.like(Project(full_name: "fixture/liked", description: "喜欢初始资料", private: true))
+                    _library = StateObject(wrappedValue: library)
                 } else {
                     _library = StateObject(wrappedValue: Library(file: url))
                 }
@@ -140,10 +146,32 @@ struct RootView: View {
         switch item {
         case .home: Home(reset: reset)
         case .rank: Rankings()
-        case .saved: SavedPage()
+        case .saved: savedPage
         case .profile: ProfilePage()
         case .add: EmptyView()
         }
+    }
+
+    @ViewBuilder private var savedPage: some View {
+        #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--saved-refresh-fixture") {
+                SavedPage { name in
+                    try await Task.sleep(nanoseconds: 200_000_000)
+                    return Project(
+                        full_name: name, description: name == "fixture/saved" ? "收藏资料已更新" : "喜欢资料已更新",
+                        stargazers_count: 100, private: true)
+                } fetchStars: { _ in
+                    if FetchPolicy.mode == .manual {
+                        return [Project(full_name: "fixture/refreshed-star", private: true)]
+                    }
+                    return []
+                }
+            } else {
+                SavedPage()
+            }
+        #else
+            SavedPage()
+        #endif
     }
 
     private var bottom: some View {

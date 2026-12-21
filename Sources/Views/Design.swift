@@ -10,16 +10,24 @@ extension Color {
 }
 
 struct RefreshableScrollView<Content: View>: View {
+    var axes: Axis.Set = .vertical
     let action: @MainActor @Sendable () async -> Void
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        if #available(iOS 18, *), !usesRefreshControlForTesting, !usesOverscrollForTesting {
-            ScrollView(content: content).refreshable(action: action)
+        if #available(iOS 16.4, *), !usesRefreshControlForTesting {
+            ScrollView(axes, content: content)
+                .scrollBounceBehavior(.always, axes: .vertical)
+                .refreshable(action: action)
         } else if #available(iOS 16, *), !usesRefreshControlForTesting {
-            OverscrollRefreshView(action: action, content: content)
+            GeometryReader { viewport in
+                ScrollView(axes) {
+                    VStack(spacing: 0, content: content)
+                        .frame(minHeight: viewport.size.height + 1, alignment: .top)
+                }.refreshable(action: action)
+            }
         } else {
-            ScrollView {
+            ScrollView(axes) {
                 content().background {
                     ScrollRefreshControl(action: action).allowsHitTesting(false)
                 }
@@ -33,80 +41,6 @@ struct RefreshableScrollView<Content: View>: View {
         #else
             false
         #endif
-    }
-
-    private var usesOverscrollForTesting: Bool {
-        #if DEBUG
-            ProcessInfo.processInfo.arguments.contains("--test-scroll-overscroll-refresh")
-        #else
-            false
-        #endif
-    }
-}
-
-/// iOS 16 and 17 report the actual bounce through SwiftUI layout.
-private struct OverscrollRefreshView<Content: View>: View {
-    let action: @MainActor @Sendable () async -> Void
-    @ViewBuilder var content: () -> Content
-    @Namespace private var viewport
-    @State private var armed = false
-    @State private var refreshing = false
-
-    var body: some View {
-        GeometryReader { geometry in
-            ScrollView {
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: 0).background {
-                        GeometryReader { marker in
-                            Color.clear.onChange(of: position(marker.frame(in: .named(viewport)).minY)) { position in
-                                switch position {
-                                case .pulled:
-                                    if !refreshing { armed = true }
-                                case .returning:
-                                    break
-                                case .resting:
-                                    if armed { refreshing = true }
-                                    armed = false
-                                }
-                            }
-                        }
-                    }
-                    content()
-                }
-                // Keep the scroll view pullable even when the list has only a few items.
-                .frame(minHeight: geometry.size.height + 1, alignment: .top)
-            }
-            .coordinateSpace(name: viewport)
-            .overlay(alignment: .top) {
-                if refreshing {
-                    ProgressView().accessibilityLabel("正在刷新")
-                        .padding(10).background(.regularMaterial, in: .circle)
-                        .padding(.top, 6).allowsHitTesting(false)
-                } else if armed {
-                    Image(systemName: "arrow.down")
-                        .padding(10).background(.regularMaterial, in: .circle)
-                        .padding(.top, 6).allowsHitTesting(false).accessibilityHidden(true)
-                }
-            }
-            .accessibilityAction(named: Text("刷新")) { refreshing = true }
-            .task(id: refreshing) {
-                guard refreshing else { return }
-                await action()
-                if !Task.isCancelled { refreshing = false }
-            }
-            .onDisappear {
-                refreshing = false
-                armed = false
-            }
-        }
-    }
-
-    private enum PullPosition { case pulled, returning, resting }
-
-    private func position(_ offset: CGFloat) -> PullPosition {
-        if offset >= 52 { return .pulled }
-        if offset <= 4 { return .resting }
-        return .returning
     }
 }
 

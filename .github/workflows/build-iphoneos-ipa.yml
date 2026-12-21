@@ -57,8 +57,10 @@ jobs:
           if-no-files-found: error
 
   ui-tests:
-    runs-on: macos-26-intel
-    timeout-minutes: 25
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -66,11 +68,26 @@ jobs:
       - name: Test refresh, menu and login on simulator
         run: |
           set -euo pipefail
-          simulator="$(xcrun simctl list devices available --json | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime for d in devices[runtime] if d["name"].startswith("iPhone")))' )"
+          if ! xcrun simctl list runtimes --json | jq -e '.runtimes[] | select(.isAvailable and (.version | startswith("17.")))' >/dev/null; then
+            if ! xcodebuild -downloadPlatform iOS -buildVersion 17.5; then
+              echo "::warning::iOS 17.5 runtime unavailable. Using an installed iOS runtime."
+            fi
+          fi
+          runtime="$(xcrun simctl list runtimes --json | jq -r '
+            .runtimes | map(select(.isAvailable and (.identifier | contains(".iOS-"))))
+            | ((map(select(.version | startswith("17."))) | last) // last) | .identifier')"
+          simulator="$(xcrun simctl list devices available --json | jq -r --arg runtime "$runtime" '
+            [.devices[$runtime][]? | select(.name | startswith("iPhone"))] | first | .udid // empty')"
+          if [[ -z "$simulator" ]]; then
+            simulator="$(xcrun simctl create 'GitBook iPhone' com.apple.CoreSimulator.SimDeviceType.iPhone-15 "$runtime")"
+          fi
+          echo "Testing on $runtime"
           xcodebuild test -project GitBook.xcodeproj -scheme GitBook \
             -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO \
             -only-testing:GitBookUITests/PaginationTests/testPullToRefreshUpdatesTheLatestFeed \
-            -only-testing:GitBookUITests/PaginationTests/testOverscrollRefreshUpdatesTheLatestFeed \
+            -only-testing:GitBookUITests/PaginationTests/testNativeRefreshUpdatesTheLatestFeed \
+            -only-testing:GitBookUITests/PaginationTests/testNativeRefreshUpdatesCollectionsAndEmptyStarList \
+            -only-testing:GitBookUITests/PaginationTests/testLegacyRefreshUpdatesCollectionsAndEmptyStarList \
             -only-testing:GitBookTests/OAuthTests/testDeviceCodeRetriesTemporaryGitHubFailureOnce \
             -only-testing:GitBookUITests/FlowTests/testHomeMenuOpensEachDestination \
             -only-testing:GitBookUITests/AccountTests/testDefaultWebLoginReturnsToProfile \

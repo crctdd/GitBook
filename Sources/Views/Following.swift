@@ -76,16 +76,16 @@ struct FollowingList: View {
             } else {
                 VStack(spacing: 0) {
                     SyncStatus()
-                    if authors.isEmpty {
-                        if data.githubFollowing != nil, !library.syncingFollowing, library.followingError == nil {
+                    List {
+                        if authors.isEmpty, data.githubFollowing != nil,
+                            !library.syncingFollowing, library.followingError == nil
+                        {
                             CompatUnavailableView(
                                 "还没有关注的作者", systemImage: "person.2",
                                 description: Text("在 GitHub 关注作者，或在项目详情添加本机关注。"))
-                        } else {
-                            Spacer()
+                                .listRowSeparator(.hidden)
                         }
-                    } else {
-                        List(matches) { author in
+                        ForEach(matches) { author in
                             let local = data.followed.contains(author.id)
                             let remote = data.followsOnGitHub(author.login)
                             CompatNavigationLink(value: Creator(author: author)) {
@@ -103,11 +103,15 @@ struct FollowingList: View {
                                     }
                                 }
                             }
-                        }.listStyle(.plain)
-                            .searchable(text: $search, prompt: "搜索关注的作者")
-                            .overlay { if matches.isEmpty { CompatUnavailableView.search(text: search) } }
-                            .refreshable { await library.syncFollowing() }
-                    }
+                        }
+                    }.listStyle(.plain)
+                        .searchable(text: $search, prompt: "搜索关注的作者")
+                        .overlay {
+                            if matches.isEmpty, !search.trimmed.isEmpty {
+                                CompatUnavailableView.search(text: search).allowsHitTesting(false)
+                            }
+                        }
+                        .refreshable { await library.syncFollowing() }
                 }
             }
         }.navigationTitle("关注的作者").navigationBarTitleDisplayMode(.inline)
@@ -119,23 +123,26 @@ struct FollowingTimeline: View {
     let reset: UUID
     let discover: () -> Void
     @ObservedObject var feed: FollowingProjects
+    @State private var refreshing = false
     private var data: LibraryData { library.data }
     private var names: [String] { data.following.map(\.id) }
     private var projects: [Project] {
         let allowed = Set(names)
         let local = data.records.values.filter { data.follows($0) && $0.private != true }
             .sorted { ($0.pushed_at ?? "", $0.id) > ($1.pushed_at ?? "", $1.id) }
-        return (local + feed.items.filter { allowed.contains($0.author.lowercased()) }).distinct()
+        let remote = feed.items.filter { allowed.contains($0.author.lowercased()) }
+        let fresh = Dictionary(uniqueKeysWithValues: remote.map { ($0.id, $0) })
+        return (local.map { fresh[$0.id] ?? $0 } + remote).distinct()
     }
 
     var body: some View {
         ScrollViewReader { proxy in
             RefreshableScrollView {
-                let previous = names
+                refreshing = true
+                defer { refreshing = false }
                 await library.syncFollowing()
-                if names == previous, library.followingError == nil {
-                    await FetchPolicy.refresh { await feed.reload(names) }
-                }
+                guard !Task.isCancelled else { return }
+                await FetchPolicy.refresh { await feed.reload(names) }
             } content: {
                 VStack(spacing: 0) {
                     Color.clear.frame(height: 0).id("followingTop")
@@ -178,6 +185,7 @@ struct FollowingTimeline: View {
             }.background(Color.mist)
                 .onChange(of: reset) { _ in withAnimation { proxy.scrollTo("followingTop", anchor: .top) } }
                 .task(id: names) {
+                    guard !refreshing else { return }
                     if feed.names != names || !feed.hasLoaded || feed.expired { await feed.reload(names) }
                 }
         }

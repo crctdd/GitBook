@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct SavedPage: View {
+    let fetchProject: @Sendable (String) async throws -> Project
+    let fetchStars: @Sendable (Int) async throws -> [Project]
     @EnvironmentObject private var library: Library
     @State private var segment = "收藏"
     @State private var starred: [Project] = []
@@ -10,7 +12,19 @@ struct SavedPage: View {
     @State private var loading = false
     @State private var page = 1
     @State private var more = false
+    @State private var updatingCollection = false
+    @State private var collectionError: String?
     private var data: LibraryData { library.data }
+
+    init(
+        fetchProject: @escaping @Sendable (String) async throws -> Project = { try await GitHub.shared.repo($0) },
+        fetchStars: @escaping @Sendable (Int) async throws -> [Project] = {
+            try await GitHub.shared.get("user/starred", ["page": String($0)])
+        }
+    ) {
+        self.fetchProject = fetchProject
+        self.fetchStars = fetchStars
+    }
     private var items: [Project] {
         switch segment {
         case "喜欢": data.projects(data.liked)
@@ -23,7 +37,7 @@ struct SavedPage: View {
             PageBar { Text("收藏夹").font(.headline) }
             Segment(options: ["收藏", "喜欢", "GitHub Star"], selected: $segment)
             RefreshableScrollView {
-                await FetchPolicy.refresh { await refresh() }
+                await refreshSelected()
             } content: {
                 if segment == "GitHub Star" && data.account == nil {
                     CompatUnavailableView {
@@ -34,7 +48,10 @@ struct SavedPage: View {
                         NavigationLink(destination: AccountPage()) { Text("连接 GitHub") }.buttonStyle(.borderedProminent)
                     }.padding(.top, 95)
                 } else {
-                    if items.isEmpty && !loading && error == nil {
+                    if segment != "GitHub Star", let collectionError {
+                        ErrorLine(message: collectionError) { Task { await refreshSelected() } }
+                    }
+                    if items.isEmpty && (segment != "GitHub Star" || (!loading && error == nil)) {
                         CompatUnavailableView(
                             "还没有\(segment)的项目", systemImage: segment == "喜欢" ? "heart" : "bookmark",
                             description: Text("在项目详情里标记，之后就能在这里找到。")
@@ -53,10 +70,61 @@ struct SavedPage: View {
                     }
                 }
             }.background(Color.mist).id(segment)
-                .task(id: segment + library.changesID.uuidString) { await refresh() }
+                .task(id: segment + library.changesID.uuidString) { await refreshStars() }
+                .onChange(of: segment) { _ in collectionError = nil }
         }
     }
-    private func refresh() async {
+    private func refreshSelected() async {
+        await FetchPolicy.refresh {
+            if segment == "GitHub Star" {
+                await refreshStars()
+            } else {
+                await refreshCollection()
+            }
+        }
+    }
+
+    private func refreshCollection() async {
+        guard !updatingCollection else { return }
+        let selected = segment
+        let connection = library.connectionID
+        let projects = items
+        let fetch = fetchProject
+        collectionError = nil
+        updatingCollection = true
+        defer { updatingCollection = false }
+
+        // Batch requests so large collections leave room for interactive GitHub requests.
+        for start in stride(from: 0, to: projects.count, by: 4) {
+            guard !Task.isCancelled, selected == segment, connection == library.connectionID else { return }
+            let (updated, failure) = await withTaskGroup(of: Result<Project, Error>.self) { group in
+                for project in projects.dropFirst(start).prefix(4) {
+                    group.addTask {
+                        do { return .success(try await fetch(project.full_name)) }
+                        catch { return .failure(error) }
+                    }
+                }
+                var updated: [Project] = []
+                var failure: String? = nil
+                for await result in group {
+                    switch result {
+                    case .success(let project): updated.append(project)
+                    case .failure(let error): failure = error.userMessage
+                    }
+                }
+                return (updated, failure)
+            }
+            guard !Task.isCancelled, selected == segment, connection == library.connectionID else { return }
+            let changes = updated.filter { project in
+                (data.saved.contains(project.id) || data.liked.contains(project.id)) && data.records[project.id] != project
+            }
+            if !changes.isEmpty { library.edit { for project in changes { $0.update(project) } } }
+            if let failure { collectionError = failure }
+            if updated.isEmpty { return }
+        }
+    }
+
+    private func refreshStars() async {
         requestID = UUID()
         loading = false
         if listAccount != data.account?.id {
@@ -77,7 +145,7 @@ struct SavedPage: View {
         error = nil
         defer { if requestID == id { loading = false } }
         do {
-            let rows: [Project] = try await GitHub.shared.get("user/starred", ["page": "\(requested)"])
+            let rows = try await fetchStars(requested)
             guard !Task.isCancelled, id == requestID, listAccount == data.account?.id else { return }
             if first && FetchPolicy.mode != .manual && !starred.isEmpty
                 && rows.map(\.id) == starred.prefix(30).map(\.id)
@@ -295,7 +363,9 @@ struct AuthorPage: View {
             ?? results.items.first
     }
     var body: some View {
-        ScrollView {
+        RefreshableScrollView {
+            await FetchPolicy.refresh { await loadProjects() }
+        } content: {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     AuthorAvatar(author: author, size: 54)
@@ -308,7 +378,10 @@ struct AuthorPage: View {
                         GitHubFollowLink(author: author)
                     }
                 }.padding(18).background(Color.paper)
-                let items = ([creator.project].compactMap { $0 } + results.items).distinct()
+                let featured = creator.project.map { original in
+                    results.items.first { $0.id == original.id } ?? original
+                }
+                let items = ([featured].compactMap { $0 } + results.items).distinct()
                 if items.isEmpty, results.receivedFirstPage, results.error == nil {
                     CompatUnavailableView("暂无公开项目", systemImage: "folder")
                 }
@@ -316,7 +389,11 @@ struct AuthorPage: View {
                 Pager(results: results)
             }
         }.background(Color.mist).navigationTitle("作者主页").navigationBarTitleDisplayMode(.inline)
-            .task { await results.start("user:\(author.login)", sort: "updated") }
+            .task { await loadProjects() }
+    }
+
+    private func loadProjects() async {
+        await results.start("user:\(author.login)", sort: "updated")
     }
 }
 

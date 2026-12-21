@@ -174,6 +174,7 @@ private struct FeedOffset: ViewModifier {
 
 struct Rankings: View {
     @State private var loaded: String?
+    @State private var loadID = UUID()
     @State private var choice = "总榜"
     @StateObject private var results = Results()
     @State private var trends: [Trend] = []
@@ -252,23 +253,36 @@ struct Rankings: View {
         }
     }
     private func load() async {
-        loaded = nil
-        defer { if !Task.isCancelled { loaded = choice } }
-        if let days {
-            trends = recentBoards[days] ?? Trend.snapshot(days)
-            offline = true
+        let selection = choice
+        let request = UUID()
+        loadID = request
+        func isCurrent() -> Bool { loadID == request && choice == selection && !Task.isCancelled }
+        defer {
+            if loadID == request { loading = false }
+            if isCurrent() { loaded = selection }
+        }
+        if let days = Int(selection.prefix(1)) {
+            if loaded != selection {
+                trends = recentBoards[days] ?? Trend.snapshot(days)
+                offline = true
+            }
             loading = true
             do {
                 let rows = try await GitHub.shared.trend(days)
-                guard !Task.isCancelled else { return }
+                guard isCurrent() else { return }
                 trends = rows
                 recentBoards[days] = rows
                 offline = false
-            } catch { if Task.isCancelled { return } }
+            } catch {
+                guard isCurrent() else { return }
+                offline = true
+            }
             loading = false
             var missing = [Trend]()
             for row in trends.prefix(18) {
-                if let p = await GitHub.shared.recent(row.id) ?? Story.lookup[row.id]?.project {
+                let project = await GitHub.shared.recent(row.id) ?? Story.lookup[row.id]?.project
+                guard isCurrent() else { return }
+                if let p = project {
                     known[row.id] = p
                 } else {
                     missing.append(row)
@@ -276,17 +290,17 @@ struct Rankings: View {
             }
             for start in stride(from: 0, to: missing.count, by: 6) {
                 let names = missing.dropFirst(start).prefix(6).map { "repo:\($0.repo_name)" }.joined(separator: " ")
-                guard !Task.isCancelled,
+                guard isCurrent(),
                     let projects = try? await FetchPolicy.$mode.withValue(
                         .optional,
                         operation: {
                             try await GitHub.shared.search(names)
-                        })
+                        }), isCurrent()
                 else { break }
                 for p in projects { known[p.id] = p }
             }
         } else {
-            let all = choice == "总榜"
+            let all = selection == "总榜"
             await results.start(all ? "stars:>10000" : "stars:>100", sort: all ? "stars" : "updated")
         }
     }

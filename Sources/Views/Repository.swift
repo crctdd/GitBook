@@ -90,31 +90,33 @@ struct FileList: View {
                     .autocorrectionDisabled().padding(10).background(Color.mist, in: .rect(cornerRadius: 12)).padding(
                         .horizontal, 15)
             }
-            if let message {
-                ErrorLine(message: message) { Task { await load() } }
-            } else if loading {
-                ProgressView().padding()
-            } else if shown.isEmpty {
-                CompatUnavailableView("未找到文件", systemImage: "folder")
-            }
-            List(shown) { file in
-                NavigationLink(destination: Group {
-                    if file.folder {
-                        FileList(project: project, path: file.path)
-                    } else {
-                        FileReader(project: project, file: file)
-                    }
-                }) {
-                    HStack(spacing: 12) {
-                        Image(systemName: file.folder ? "folder.fill" : file.image ? "photo" : "doc.text")
-                            .foregroundStyle(file.folder ? Color.blue : Color.secondary).frame(width: 21)
-                        Text(file.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
-                        Spacer()
-                        if !file.folder {
-                            Text(file.size.formatted(.byteCount(style: .file))).font(.caption2).foregroundStyle(
-                                .secondary)
+            List {
+                if let message {
+                    ErrorLine(message: message) { Task { await FetchPolicy.refresh { await load() } } }
+                } else if loading && files.isEmpty {
+                    ProgressView().padding()
+                } else if shown.isEmpty {
+                    CompatUnavailableView("未找到文件", systemImage: "folder").listRowSeparator(.hidden)
+                }
+                ForEach(shown) { file in
+                    NavigationLink(destination: Group {
+                        if file.folder {
+                            FileList(project: project, path: file.path)
+                        } else {
+                            FileReader(project: project, file: file)
                         }
-                    }.padding(.vertical, 4)
+                    }) {
+                        HStack(spacing: 12) {
+                            Image(systemName: file.folder ? "folder.fill" : file.image ? "photo" : "doc.text")
+                                .foregroundStyle(file.folder ? Color.blue : Color.secondary).frame(width: 21)
+                            Text(file.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
+                            Spacer()
+                            if !file.folder {
+                                Text(file.size.formatted(.byteCount(style: .file))).font(.caption2).foregroundStyle(
+                                    .secondary)
+                            }
+                        }.padding(.vertical, 4)
+                    }
                 }
             }.listStyle(.plain).refreshable {
                 await FetchPolicy.refresh { await load() }
@@ -141,7 +143,8 @@ struct FileReader: View {
     @State private var content = ""
     @State private var image: UIImage?
     @State private var message: String?
-    @State private var loading = true
+    @State private var loading = false
+    @State private var loaded = false
     @State private var translate = false
     @State private var wrap = false
     @State private var textSize = 13.0
@@ -165,40 +168,53 @@ struct FileReader: View {
                     }
                 }
                 Spacer()
+                if image != nil {
+                    IconButton("arrow.clockwise", "刷新文件", size: 17) {
+                        Task { await FetchPolicy.refresh { await load() } }
+                    }.disabled(loading)
+                }
                 Link(
                     "GitHub ↗",
                     destination: file?.html_url
                         ?? project.web.appendingPathComponent("blob/\(project.default_branch ?? "HEAD")/README.md"))
             }.font(.subheadline).padding(.horizontal, 18).frame(height: 44)
             Divider()
-            if let message {
-                ErrorLine(message: message) { Task { await load() } }
-                Spacer()
-            } else if loading {
-                ProgressView().padding()
-                Spacer()
-            } else if let image {
+            if let image {
+                if let message {
+                    ErrorLine(message: message) { Task { await FetchPolicy.refresh { await load() } } }
+                }
                 PinchView(image: image)
-            } else if let rendered, !source {
-                ScrollView {
-                    Text(rendered).font(.body).lineSpacing(5).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(17)
+            } else {
+                RefreshableScrollView(axes: wrap || (markdown && !source) ? .vertical : [.vertical, .horizontal]) {
+                    await FetchPolicy.refresh { await load() }
+                } content: {
+                    VStack(spacing: 0) {
+                        if let message {
+                            ErrorLine(message: message) { Task { await FetchPolicy.refresh { await load() } } }
+                        } else if !loaded {
+                            ProgressView().padding()
+                        }
+                        if let rendered, !source {
+                            Text(rendered).font(.body).lineSpacing(5).textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(17)
+                        } else if loaded, !content.isEmpty {
+                            Text(verbatim: content).font(.system(size: textSize, design: .monospaced))
+                                .textSelection(.enabled).lineSpacing(4)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                        }
+                    }
                 }.environment(
                     \.openURL,
                     OpenURLAction { url in
                         guard url.scheme == "https" || url.scheme == "http" else { return .discarded }
                         return .systemAction
-                    })
-            } else {
-                ScrollView(wrap ? [.vertical] : [.vertical, .horizontal]) {
-                    Text(verbatim: content).font(.system(size: textSize, design: .monospaced)).textSelection(.enabled)
-                        .lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading).padding(14)
-                }.background(Color.mist).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    }).background(rendered != nil && !source ? Color.paper : Color.mist)
             }
-        }.task { if loading { await load() } }
+        }.task { if !loaded { await load() } }
             .systemTranslation(isPresented: $translate, text: String(content.prefix(8000)))
     }
     private func load() async {
+        guard !loading else { return }
         message = nil
         loading = true
         defer { loading = false }
@@ -208,19 +224,23 @@ struct FileReader: View {
         }
         do {
             let data = try await GitHub.shared.file(project, path: file?.path)
+            try Task.checkCancellation()
             if file?.image == true, let photo = UIImage(data: data) {
                 image = photo
+                loaded = true
                 return
             }
             guard let string = String(data: data, encoding: .utf8), !string.contains("\0") else {
                 message = "暂不支持此文件的预览，请在 GitHub 查看。"
                 return
             }
-            content = String(string.prefix(200_000))
-            if string.count > content.count { content += "\n\n… 已截断，完整内容请在 GitHub 查看。" }
-            if markdown {
-                rendered = await Self.render(content, project: project)
-            }
+            var next = String(string.prefix(200_000))
+            if string.count > next.count { next += "\n\n… 已截断，完整内容请在 GitHub 查看。" }
+            let newRendered = markdown ? await Self.render(next, project: project) : nil
+            try Task.checkCancellation()
+            content = next
+            rendered = newRendered
+            loaded = true
         } catch { if !Task.isCancelled { message = error.userMessage } }
     }
     nonisolated private static func render(_ text: String, project: Project) async -> AttributedString {
@@ -244,10 +264,10 @@ struct Commits: View {
     var body: some View {
         List {
             Section("最近提交") {
-                if loading {
+                if loading && values.isEmpty {
                     ProgressView()
                 } else if let failure {
-                    ErrorLine(message: failure) { Task { await load() } }
+                    ErrorLine(message: failure) { Task { await FetchPolicy.refresh { await load() } } }
                 }
                 ForEach(values) { entry in
                     Link(destination: entry.html_url) {

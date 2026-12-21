@@ -6,16 +6,17 @@ final class PaginationTests: XCTestCase {
         verifyPullToRefresh(using: "--test-scroll-refresh-control")
     }
 
-    func testOverscrollRefreshUpdatesTheLatestFeed() {
-        verifyPullToRefresh(using: "--test-scroll-overscroll-refresh")
+    func testNativeRefreshUpdatesTheLatestFeed() {
+        verifyPullToRefresh()
     }
 
-    private func verifyPullToRefresh(using implementation: String) {
+    private func verifyPullToRefresh(using implementation: String? = nil) {
         let app = XCUIApplication()
         app.launchArguments = [
-            "--ui-tests", "--pagination-fixture", implementation,
+            "--ui-tests", "--pagination-fixture",
             "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
         ]
+        if let implementation { app.launchArguments.append(implementation) }
         app.launch()
         app.buttons["最新"].firstMatch.tap()
         let first = app.buttons["repo-sample/repo-1"]
@@ -23,17 +24,61 @@ final class PaginationTests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 8))
         XCTAssertFalse(updated.exists)
 
+        pullToRefresh(in: app)
+
+        XCTAssertTrue(updated.waitForExistence(timeout: 8))
+        XCTAssertFalse(first.exists)
+    }
+
+    func testNativeRefreshUpdatesCollectionsAndEmptyStarList() {
+        verifyCollectionsRefresh()
+    }
+
+    func testLegacyRefreshUpdatesCollectionsAndEmptyStarList() {
+        verifyCollectionsRefresh(using: "--test-scroll-refresh-control")
+    }
+
+    private func verifyCollectionsRefresh(using implementation: String? = nil) {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--ui-tests", "--saved-refresh-fixture", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+        ]
+        if let implementation { app.launchArguments.append(implementation) }
+        app.launch()
+        app.buttons["收藏"].firstMatch.tap()
+
+        let saved = app.buttons["repo-fixture/saved"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        XCTAssertEqual(saved.label, "收藏初始资料")
+        pullToRefresh(in: app)
+        let savedUpdated = NSPredicate(format: "label == %@", "收藏资料已更新")
+        expectation(for: savedUpdated, evaluatedWith: saved)
+        waitForExpectations(timeout: 8)
+
+        app.buttons["喜欢"].firstMatch.tap()
+        let liked = app.buttons["repo-fixture/liked"]
+        XCTAssertTrue(liked.waitForExistence(timeout: 5))
+        XCTAssertEqual(liked.label, "喜欢初始资料")
+        pullToRefresh(in: app)
+        let likedUpdated = NSPredicate(format: "label == %@", "喜欢资料已更新")
+        expectation(for: likedUpdated, evaluatedWith: liked)
+        waitForExpectations(timeout: 8)
+
+        app.buttons["GitHub Star"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["还没有GitHub Star的项目"].waitForExistence(timeout: 5))
+        pullToRefresh(in: app)
+        XCTAssertTrue(app.buttons["repo-fixture/refreshed-star"].waitForExistence(timeout: 8))
+    }
+
+    private func pullToRefresh(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         guard let feed = app.scrollViews.allElementsBoundByIndex.first(where: {
             $0.isHittable && $0.frame.height > app.frame.height / 2
         }) else {
-            return XCTFail("找不到首页的纵向列表")
+            return XCTFail("找不到可以下拉的列表", file: file, line: line)
         }
         let start = feed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
         let end = feed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
         start.press(forDuration: 0.1, thenDragTo: end)
-
-        XCTAssertTrue(updated.waitForExistence(timeout: 8))
-        XCTAssertFalse(first.exists)
     }
 
     func testLatestScroll() throws {

@@ -14,6 +14,8 @@ struct ProjectDetail: View {
     @State private var changing = false
     @State private var starError: String?
     @State private var confirmStar = false
+    @State private var refreshID = UUID()
+    @StateObject private var discussion = ProjectDiscussion()
     private var repo: Project { fresh ?? original }
     private var liked: Bool { library.data.liked.contains(repo.id) }
     private var saved: Bool { library.data.saved.contains(repo.id) }
@@ -31,6 +33,8 @@ struct ProjectDetail: View {
                 RefreshableScrollView {
                     await FetchPolicy.refresh {
                         await refresh()
+                        guard !Task.isCancelled else { return }
+                        await discussion.load(repo)
                         if !changing { await loadStar() }
                     }
                 } content: {
@@ -41,7 +45,7 @@ struct ProjectDetail: View {
                             star
                             actions
                             Divider()
-                            Discussion(project: repo).id("discussion")
+                            Discussion(project: repo, model: discussion).id("discussion")
                         }.padding(.horizontal, 17).padding(.top, 17).padding(.bottom, 35)
                     }
                 }
@@ -171,7 +175,7 @@ struct ProjectDetail: View {
                 .font(.caption).foregroundStyle(.secondary).textSelection(.enabled).padding(.bottom, 8)
             if let failure {
                 Button {
-                    Task { await refresh() }
+                    Task { await FetchPolicy.refresh { await refresh() } }
                 } label: {
                     Label(failure + "  重试", systemImage: "arrow.clockwise").font(.caption)
                 }.padding(.bottom, 8)
@@ -198,6 +202,8 @@ struct ProjectDetail: View {
         }.frame(minHeight: 43).contentShape(.rect)
     }
     private func refresh() async {
+        let request = UUID()
+        refreshID = request
         do {
             let updated: Project
             if FetchPolicy.mode != .manual, let recent = await GitHub.shared.recent(repo.id) {
@@ -205,17 +211,17 @@ struct ProjectDetail: View {
             } else {
                 updated = try await GitHub.shared.repo(repo.full_name)
             }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, request == refreshID else { return }
             fresh = updated
             failure = nil
             library.edit { $0.update(updated) }
             if updated.private != true, updated.story?.images.isEmpty != false,
                 pictures.isEmpty || FetchPolicy.mode == .manual,
-                let data = try? await GitHub.shared.file(updated)
+                let data = try? await GitHub.shared.file(updated), !Task.isCancelled, request == refreshID
             {
                 pictures = Readme.previewImages(String(decoding: data.prefix(300_000), as: UTF8.self), in: updated)
             }
-        } catch { if !Task.isCancelled { failure = error.userMessage } }
+        } catch { if !Task.isCancelled, request == refreshID { failure = error.userMessage } }
     }
     private func loadStar() async {
         starError = nil

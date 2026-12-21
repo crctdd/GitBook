@@ -74,9 +74,9 @@ final class FollowingProjects: ObservableObject {
             guard id == revision, !Task.isCancelled else { return }
             let allowed = Set(batch)
             let publicRepos = result.filter { allowed.contains($0.author.lowercased()) && $0.private != true }
-            if start == 0 && publicRepos.isEmpty && cursor > 0 && !items.isEmpty { return }
+            if start == 0, publicRepos.isEmpty, cursor > 0, !items.isEmpty, FetchPolicy.mode != .manual { return }
             let ordered = publicRepos.sorted { ($0.pushed_at ?? "") > ($1.pushed_at ?? "") }
-            if !ordered.isEmpty {
+            if start == 0 || !ordered.isEmpty {
                 items = ((start == 0 ? [] : items) + ordered).distinct()
             }
             if start == 0 { updated = Date() }

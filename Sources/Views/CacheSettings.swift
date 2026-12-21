@@ -10,7 +10,7 @@ struct CacheSettings: View {
         ByteCountFormatter.string(fromByteCount: Int64(count), countStyle: .file)
     }
     var body: some View {
-        Form {
+        List {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(size(api.bytes + images.bytes)).font(.title.bold().monospacedDigit())
@@ -53,6 +53,7 @@ struct CacheSettings: View {
                 Text("统计只保存在内存中，含榜单数据，不含图片和登录请求。额度取自 GitHub 最近返回的响应，实际剩余量可能变化。")
             }
         }
+        .listStyle(.insetGrouped)
         .navigationTitle("缓存管理").navigationBarTitleDisplayMode(.inline)
         .task { await update() }
         .refreshable { await update() }

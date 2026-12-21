@@ -1,14 +1,33 @@
 import SwiftUI
 
+@MainActor
+final class ProjectDiscussion: ObservableObject {
+    @Published private(set) var issues: [Issue] = []
+    @Published private(set) var loading = false
+    @Published private(set) var failure: String?
+    private(set) var loaded = false
+
+    func load(_ project: Project) async {
+        guard project.has_issues != false, !loading else { return }
+        loading = true
+        failure = nil
+        defer { loading = false }
+        do {
+            let page: [Issue] = try await GitHub.shared.get(
+                "repos/\(project.full_name)/issues", ["sort": "updated", "state": "open"])
+            try Task.checkCancellation()
+            loaded = true
+            issues = page.filter { $0.pull_request == nil }
+        } catch { if !Task.isCancelled { failure = error.userMessage } }
+    }
+}
+
 struct Discussion: View {
     let project: Project
-    @State private var issues: [Issue] = []
-    @State private var loading = true
-    @State private var failure: String?
+    @ObservedObject var model: ProjectDiscussion
     @State private var expanded = false
-    @State private var visible = false
-    @State private var loaded = false
     var body: some View {
+        let issues = model.issues
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("项目讨论").font(.headline)
@@ -17,14 +36,14 @@ struct Discussion: View {
                 if project.has_issues != false {
                     IconButton("arrow.clockwise", "刷新讨论", size: 16) {
                         Task { await FetchPolicy.refresh { await load() } }
-                    }.disabled(loading)
+                    }.disabled(model.loading)
                 }
             }
             if project.has_issues == false {
                 Text("此仓库未开启 Issues。").font(.subheadline).foregroundStyle(.secondary)
-            } else if loading {
+            } else if model.loading && issues.isEmpty {
                 ProgressView().frame(maxWidth: .infinity).padding()
-            } else if let failure {
+            } else if let failure = model.failure {
                 ErrorLine(message: failure) { Task { await FetchPolicy.refresh { await load() } } }
             } else if issues.isEmpty {
                 Text("最近没有开放的议题。").foregroundStyle(.secondary).font(.subheadline)
@@ -52,21 +71,11 @@ struct Discussion: View {
             }
         }
         .task {
-            if !loaded && failure == nil { await load() }
+            if !model.loaded && model.failure == nil { await load() }
         }
     }
     private func load() async {
-        guard project.has_issues != false else { return }
-        loading = true
-        failure = nil
-        defer { loading = false }
-        do {
-            let page: [Issue] = try await GitHub.shared.get(
-                "repos/\(project.full_name)/issues", ["sort": "updated", "state": "open"])
-            try Task.checkCancellation()
-            loaded = true
-            issues = page.filter { $0.pull_request == nil }
-        } catch { if !Task.isCancelled { failure = error.userMessage } }
+        await model.load(project)
     }
 }
 
@@ -80,6 +89,7 @@ struct ThreadPage: View {
     @State private var sending = false
     @State private var confirm = false
     @State private var loadError: String?
+    @State private var failedRefresh = false
     @State private var sendError: String?
     @State private var page = 1
     @State private var more = false
@@ -118,7 +128,9 @@ struct ThreadPage: View {
                         if loading {
                             ProgressView()
                         } else if let loadError {
-                            ErrorLine(message: loadError) { Task { await FetchPolicy.refresh { await load() } } }
+                            ErrorLine(message: loadError) {
+                                Task { await FetchPolicy.refresh { await load(refresh: failedRefresh) } }
+                            }
                         } else if more {
                             Button("加载更多评论") { Task { await FetchPolicy.refresh { await load() } } }
                         } else if replies.isEmpty {
@@ -168,12 +180,16 @@ struct ThreadPage: View {
             let batch: [Comment] = try await GitHub.shared.get(
                 "repos/\(project.full_name)/issues/\(issue.number)/comments", ["page": String(requested)])
             try Task.checkCancellation()
-            if refresh && batch.isEmpty && !replies.isEmpty { return }
             var seen = Set<Int>()
             replies = ((refresh ? [] : replies) + batch).filter { seen.insert($0.id).inserted }
             more = batch.count == 30
             page = requested + 1
-        } catch { if !Task.isCancelled { loadError = error.userMessage } }
+        } catch {
+            if !Task.isCancelled {
+                failedRefresh = refresh
+                loadError = error.userMessage
+            }
+        }
     }
     private func send() async {
         sending = true
