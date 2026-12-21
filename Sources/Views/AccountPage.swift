@@ -10,8 +10,17 @@ struct AccountPage: View {
     @State private var logout = false
     @State private var disconnecting = false
     @State private var disconnectFailure: String?
-    @State private var copyCount = 0
     private var account: Account? { library.data.account }
+
+    private var usesReynard: Bool {
+        #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--test-reynard") { return true }
+        #endif
+        if #available(iOS 16, *) { return false }
+        return true
+    }
+
+    private var useWebLogin: Bool { !usesReynard && login.supportsWebLogin }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,9 +41,9 @@ struct AccountPage: View {
                         Label("已连接 @\(account?.login ?? "")", systemImage: "checkmark.circle.fill")
                             .font(.title2.bold()).foregroundStyle(.green).padding(.top, 72)
                     }
-                    if let message = login.phase == .idle ? disconnectFailure : login.message {
+                    if login.phase != .code, let message = login.phase == .idle ? disconnectFailure : login.message {
                         Text(message).font(.subheadline)
-                            .foregroundStyle(login.phase == .code ? Color.secondary : Color.red)
+                            .foregroundStyle(Color.red)
                             .multilineTextAlignment(.center)
                     }
                     if login.phase == .retryVerification {
@@ -95,13 +104,13 @@ struct AccountPage: View {
             progress("正在断开连接…")
         } else {
             VStack(alignment: .leading, spacing: 12) {
-                if login.supportsWebLogin {
+                if useWebLogin {
                     Label("网页登录", systemImage: "safari").font(.headline)
                     Text("在系统窗口登录 GitHub，请核对授权应用名称和开发者。确认后自动返回，无需粘贴设备码。")
                         .font(.subheadline).lineSpacing(3)
                 } else if login.supportsDeviceLogin {
                     Label("设备授权", systemImage: "key").font(.headline)
-                    Text("先获取一次性授权码，再到 GitHub 完成授权。")
+                    Text(usesReynard ? "先获取一次性授权码，再用 Reynard 打开 GitHub 完成授权。" : "先获取一次性授权码，再到 GitHub 完成授权。")
                         .font(.subheadline).lineSpacing(3)
                 } else {
                     Label("此版本未配置 GitHub 授权", systemImage: "info.circle")
@@ -114,7 +123,7 @@ struct AccountPage: View {
                 if let message = login.message {
                     Text(message).font(.subheadline).foregroundStyle(.red)
                 }
-                if login.supportsWebLogin {
+                if useWebLogin {
                     primaryButton(account == nil ? "使用 GitHub 登录" : "重新授权 GitHub", symbol: "arrow.up.forward.app") {
                         disconnectFailure = nil
                         login.startWeb(in: library)
@@ -126,7 +135,7 @@ struct AccountPage: View {
                 }
             }
             .padding(18).background(Color.paper, in: .rect(cornerRadius: 18))
-            if login.supportsWebLogin {
+            if useWebLogin {
                 deviceLoginOption
             }
             if login.supportsDeviceLogin {
@@ -176,6 +185,15 @@ struct AccountPage: View {
         }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
     }
 
+    private var codeInstructions: String {
+        if usesReynard {
+            return "在 Reynard 中登录 GitHub，粘贴授权码并确认。完成后请切回 GitBook，应用会自动检查授权结果。"
+        }
+        return login.copied
+            ? "授权码已复制到本机剪贴板。在 GitHub 的设备验证页面粘贴即可。"
+            : "点下方按钮后，授权码会复制到本机剪贴板。登录 GitHub 后，在设备验证页面粘贴这个码。"
+    }
+
     @ViewBuilder
     private func waiting(_ code: GitHubOAuth.Challenge) -> some View {
         VStack(spacing: 14) {
@@ -192,42 +210,47 @@ struct AccountPage: View {
                 Text("后失效")
                 Spacer()
                 Button {
-                    copy(andOpen: false)
+                    login.copyCode(andOpen: false, write: writeCode)
                 } label: {
                     Label(login.copied ? "已复制" : "复制授权码", systemImage: login.copied ? "checkmark" : "doc.on.doc")
                         .frame(minHeight: 44)
                 }.foregroundStyle(login.copied ? Color.secondary : Color.pop)
             }.font(.subheadline).foregroundStyle(.secondary)
             Divider()
-            Text(
-                login.copied ? "授权码已复制到本机剪贴板。在 GitHub 的设备验证页面粘贴即可。" : "点下方按钮后，授权码会复制到本机剪贴板。登录 GitHub 后，在设备验证页面粘贴这个码。"
-            )
-            .font(.subheadline).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
+            Text(login.message ?? codeInstructions)
+                .font(.subheadline).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
+                .textSelection(.enabled)
+                .accessibilityIdentifier("device-code-instructions")
             Text("只在 github.com 使用此码，请勿转发给他人。")
                 .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
         }.padding(18).background(Color.paper, in: .rect(cornerRadius: 20))
-        primaryButton(login.opened ? "重新复制并打开 GitHub" : "复制并打开 GitHub", symbol: "arrow.up.forward.app") {
-            copy(andOpen: true)
+        if usesReynard {
+            primaryButton("复制并用 Reynard 打开", symbol: "arrow.up.forward.app") {
+                login.openInReynard(write: writeCode) { url, completion in
+                    UIApplication.shared.open(url, options: [:], completionHandler: completion)
+                }
+            }
+        } else {
+            primaryButton(login.opened ? "重新复制并打开 GitHub" : "复制并打开 GitHub", symbol: "arrow.up.forward.app") {
+                login.copyCode(andOpen: true, write: writeCode)
+            }
         }
         if login.offline {
             Label("连接暂时中断，正在自动重试。授权码仍然有效。", systemImage: "wifi.exclamationmark")
                 .foregroundStyle(.orange).font(.footnote)
-        } else {
+        } else if !usesReynard {
             Text(login.opened ? "正在等待 GitHub 确认，完成后会自动登录。" : "确认授权后，窗口会自动关闭并返回 GitBook。")
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }
 
-    private func copy(andOpen: Bool) {
-        login.copyCode(andOpen: andOpen) { code, expiration in
-            #if DEBUG
-                if ProcessInfo.processInfo.arguments.contains("--ui-tests") { return }
-            #endif
-            UIPasteboard.general.setItems(
-                [[UTType.utf8PlainText.identifier: code]],
-                options: [.localOnly: true, .expirationDate: expiration])
-        }
-        copyCount += 1
+    private func writeCode(_ code: String, expiration: Date) {
+        #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--ui-tests") { return }
+        #endif
+        UIPasteboard.general.setItems(
+            [[UTType.utf8PlainText.identifier: code]],
+            options: [.localOnly: true, .expirationDate: expiration])
     }
 
     private func disconnect() {

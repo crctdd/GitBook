@@ -2,7 +2,8 @@ import XCTest
 
 @MainActor
 final class AccountTests: XCTestCase {
-    func testDefaultWebLoginReturnsToProfile() {
+    func testDefaultWebLoginReturnsToProfile() throws {
+        guard #available(iOS 16, *) else { throw XCTSkip("iOS 15 使用 Reynard 设备授权") }
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-tests", "--web-fixture", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
@@ -36,7 +37,12 @@ final class AccountTests: XCTestCase {
         let code = app.staticTexts["github-user-code"]
         XCTAssertTrue(code.waitForExistence(timeout: 4))
         XCTAssertEqual(code.label, "DEMO-CODE")
-        XCTAssertTrue(app.buttons["复制并打开 GitHub"].isHittable)
+        if #available(iOS 16, *) {
+            XCTAssertTrue(app.buttons["复制并打开 GitHub"].isHittable)
+            XCTAssertFalse(app.buttons["复制并用 Reynard 打开"].exists)
+        } else {
+            XCTAssertTrue(app.buttons["复制并用 Reynard 打开"].isHittable)
+        }
         let codeScreen = XCTAttachment(screenshot: app.screenshot())
         codeScreen.name = "11-Code"
         codeScreen.lifetime = .keepAlways
@@ -47,6 +53,32 @@ final class AccountTests: XCTestCase {
         app.buttons["取消授权"].tap()
         XCTAssertTrue(authorize.waitForExistence(timeout: 4))
         XCTAssertFalse(app.buttons["断开 GitHub 连接"].exists)
+    }
+
+    func testReynardUnavailableKeepsCodeForRetry() throws {
+        #if targetEnvironment(simulator)
+            let app = XCUIApplication()
+            app.launchArguments = [
+                "--ui-tests", "--oauth-fixture", "--test-reynard", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+            ]
+            app.launch()
+            app.buttons["我的"].firstMatch.tap()
+            app.buttons["github-account"].firstMatch.tap()
+            app.buttons["request-device-code"].tap()
+            let open = app.buttons["复制并用 Reynard 打开"]
+            XCTAssertTrue(open.waitForExistence(timeout: 5))
+            open.tap()
+            let help = app.descendants(matching: .any)["device-code-instructions"].firstMatch
+            expectation(for: NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@",
+                "无法打开 Reynard", "无法打开 Reynard"), evaluatedWith: help)
+            waitForExpectations(timeout: 5)
+            XCTAssertEqual(app.staticTexts["github-user-code"].label, "DEMO-CODE")
+            XCTAssertTrue(app.buttons["已复制"].exists)
+            XCTAssertTrue(open.isHittable)
+            XCTAssertFalse(app.buttons["复制并打开 GitHub"].exists)
+        #else
+            throw XCTSkip("需要未安装 Reynard 的模拟器")
+        #endif
     }
 
     func testUnconfiguredBuildExplainsWhyLoginIsUnavailable() {
@@ -72,6 +104,7 @@ final class AccountTests: XCTestCase {
             app.buttons["我的"].firstMatch.tap()
             app.buttons["github-account"].firstMatch.tap()
             app.buttons["request-device-code"].tap()
+            guard #available(iOS 16, *) else { throw XCTSkip("iOS 15 使用 Reynard 设备授权") }
             let launch = app.buttons["复制并打开 GitHub"]
             XCTAssertTrue(launch.waitForExistence(timeout: 5))
             launch.tap()

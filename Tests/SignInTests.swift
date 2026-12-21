@@ -113,6 +113,63 @@ final class SignInTests: XCTestCase {
         XCTAssertEqual(checks, 2)
     }
 
+    func testReynardOpensOnlyVerificationURLAndResumesSameChallenge() async throws {
+        let server = SignInServer()
+        let (login, window, library) = setup(server)
+        try await waitUntil { login.phase == .code }
+        var copiedCode: String?
+        var destination: URL?
+        login.openInReynard { code, expiration in
+            copiedCode = code
+            XCTAssertEqual(expiration, login.challenge?.expiration)
+        } open: { url, completion in
+            XCTAssertEqual(copiedCode, "ABCD-1234")
+            destination = url
+            completion(true)
+        }
+        let url = try XCTUnwrap(destination)
+        let link = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        XCTAssertEqual(link.scheme, "reynard")
+        XCTAssertEqual(link.host, "open")
+        XCTAssertEqual(link.queryItems, [URLQueryItem(name: "url", value: "https://github.com/login/device")])
+        XCTAssertNil(link.fragment)
+        XCTAssertEqual(window.presentations, 0)
+        XCTAssertEqual(login.phase, .code)
+        login.inBackground = true
+        await server.approve()
+        try await Task.sleep(nanoseconds: 130_000_000)
+        XCTAssertEqual(login.phase, .code)
+        login.inBackground = false
+        try await waitUntil { login.phase == .connected }
+        XCTAssertEqual(library.data.account?.login, "sample")
+        let issued = await server.codes
+        XCTAssertEqual(issued, 1)
+    }
+
+    func testUnavailableReynardKeepsCodeForRetryAndIgnoresLateCompletion() async throws {
+        let server = SignInServer()
+        let (login, window, _) = setup(server)
+        try await waitUntil { login.phase == .code }
+        var completion: (@MainActor @Sendable (Bool) -> Void)?
+        login.openInReynard(write: { _, _ in }) { _, result in completion = result }
+        completion?(false)
+        XCTAssertTrue(login.message?.contains("github.com/login/device") == true)
+        XCTAssertEqual(login.challenge?.userCode, "ABCD-1234")
+        XCTAssertTrue(login.copied)
+        login.openInReynard(write: { code, _ in XCTAssertEqual(code, "ABCD-1234") }) { _, result in
+            completion = result
+        }
+        XCTAssertEqual(window.presentations, 0)
+        XCTAssertNil(login.message)
+        login.cancel()
+        completion?(false)
+        XCTAssertNil(login.message)
+        XCTAssertFalse(window.visible)
+        login.openInReynard(write: { _, _ in XCTFail("取消后仍复制了授权码") }) { _, _ in
+            XCTFail("取消后仍尝试打开浏览器")
+        }
+    }
+
     func testRetryAccountReadReusesGrantWithoutPollingAgain() async throws {
         let server = SignInServer(userErrors: 3)
         let (login, window, library) = setup(server)

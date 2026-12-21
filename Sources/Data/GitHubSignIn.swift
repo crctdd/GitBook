@@ -110,12 +110,36 @@ final class GitHubSignIn: ObservableObject {
         }
     }
 
-    func copyCode(andOpen: Bool, write: (String, Date) -> Void) {
-        guard let challenge, challenge.expiration > Date(), phase == .code else { return }
+    private func copyActiveCode(_ write: (String, Date) -> Void) -> Bool {
+        guard let challenge, challenge.expiration > Date(), phase == .code else { return false }
         write(challenge.userCode, challenge.expiration)
         copied = true
         message = nil
-        guard andOpen else { return }
+        return true
+    }
+
+    func openInReynard(
+        write: (String, Date) -> Void,
+        open: (URL, @escaping @MainActor @Sendable (Bool) -> Void) -> Void
+    ) {
+        guard copyActiveCode(write) else { return }
+        let id = generation
+        // The external browser only needs the public verification page. GitBook polls for the grant.
+        var link = URLComponents()
+        link.scheme = "reynard"
+        link.host = "open"
+        link.queryItems = [URLQueryItem(name: "url", value: GitHubOAuth.verificationURL.absoluteString)]
+        guard let url = link.url else { return }
+        open(url) { [weak self] success in
+            guard let self, self.generation == id, self.phase == .code else { return }
+            if !success {
+                self.message = "无法打开 Reynard。请确认已安装，或在其他浏览器访问 github.com/login/device 并输入上面的授权码。"
+            }
+        }
+    }
+
+    func copyCode(andOpen: Bool, write: (String, Date) -> Void) {
+        guard copyActiveCode(write), andOpen else { return }
         let id = generation
         do {
             try window.present(url: GitHubOAuth.verificationURL) { [weak self] _ in

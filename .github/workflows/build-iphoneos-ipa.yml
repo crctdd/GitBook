@@ -108,6 +108,8 @@ jobs:
             "${refresh_tests[@]}" \
             -only-testing:GitBookUITests/PaginationTests/testSavedRefreshButtonUpdatesCollection \
             -only-testing:GitBookTests/OAuthTests/testDeviceCodeRetriesTemporaryGitHubFailureOnce \
+            -only-testing:GitBookTests/SignInTests \
+            -only-testing:GitBookUITests/AccountTests/testReynardUnavailableKeepsCodeForRetry \
             -only-testing:GitBookUITests/FlowTests/testHomeMenuOpensEachDestination \
             -only-testing:GitBookUITests/AccountTests/testDefaultWebLoginReturnsToProfile \
             -only-testing:GitBookUITests/AccountTests/testGitHubConsentDoesNotAskForATokenAndCanBeCancelled \
