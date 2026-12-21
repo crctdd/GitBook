@@ -98,8 +98,8 @@ jobs:
             if [[ "$runtime" != *.*.iOS-17-* ]]; then
               echo "::warning::iOS 17.5 runtime unavailable. Also testing its refresh implementation on $runtime."
               refresh_tests+=(
-                -only-testing:GitBookUITests/PaginationTests/testOverscrollRefreshUpdatesTheLatestFeed
-                -only-testing:GitBookUITests/PaginationTests/testOverscrollRefreshUpdatesCollectionsAndEmptyStarList
+                -only-testing:GitBookUITests/PaginationTests/testPanRefreshUpdatesTheLatestFeed
+                -only-testing:GitBookUITests/PaginationTests/testPanRefreshUpdatesCollectionsAndEmptyStarList
               )
             fi
           fi

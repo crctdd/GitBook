@@ -15,18 +15,31 @@ struct RefreshableScrollView<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        if #available(iOS 18, *), !usesRefreshControlForTesting, !usesOverscrollForTesting {
+        if #available(iOS 18, *), !usesRefreshControlForTesting, !usesPanRefreshForTesting {
             ScrollView(axes, content: content)
                 .scrollBounceBehavior(.always, axes: .vertical)
                 .refreshable(action: action)
         } else if #available(iOS 16, *), !usesRefreshControlForTesting {
-            OverscrollRefreshView(axes: axes, action: action, content: content)
+            if #available(iOS 16.4, *) {
+                panRefreshScrollView.scrollBounceBehavior(.always, axes: .vertical)
+            } else {
+                panRefreshScrollView
+            }
         } else {
             ScrollView(axes) {
                 content().background {
                     ScrollRefreshControl(action: action).allowsHitTesting(false)
                 }
             }
+        }
+    }
+
+    private var panRefreshScrollView: some View {
+        ScrollView(axes) {
+            VStack(spacing: 0, content: content)
+                .background {
+                    ScrollRefreshControl(usesPanFallback: true, action: action).allowsHitTesting(false)
+                }
         }
     }
 
@@ -38,140 +51,28 @@ struct RefreshableScrollView<Content: View>: View {
         #endif
     }
 
-    private var usesOverscrollForTesting: Bool {
+    private var usesPanRefreshForTesting: Bool {
         #if DEBUG
-            ProcessInfo.processInfo.arguments.contains("--test-scroll-overscroll-refresh")
+            ProcessInfo.processInfo.arguments.contains("--test-scroll-pan-refresh")
         #else
             false
         #endif
     }
 }
 
-/// On iOS 16–17, also recognize a downward drag when short content does not bounce far enough.
-private struct OverscrollRefreshView<Content: View>: View {
-    let axes: Axis.Set
-    let action: @MainActor @Sendable () async -> Void
-    @ViewBuilder var content: () -> Content
-    @Namespace private var viewport
-    @GestureState private var trackingDrag = false
-    @State private var scrollPosition = PullPosition.resting
-    @State private var armed = false
-    @State private var dragStartedAtTop: Bool?
-    @State private var pullFraction = 0.0
-    @State private var refreshing = false
-
-    var body: some View {
-        GeometryReader { geometry in
-            if #available(iOS 16.4, *) {
-                scrollView(height: geometry.size.height).scrollBounceBehavior(.always, axes: .vertical)
-            } else {
-                scrollView(height: geometry.size.height)
-            }
-        }
-    }
-
-    private func scrollView(height: CGFloat) -> some View {
-        ScrollView(axes) {
-            VStack(spacing: 0) {
-                Color.clear.frame(height: 0).background {
-                    GeometryReader { marker in
-                        Color.clear.onChange(of: position(marker.frame(in: .named(viewport)).minY)) { next in
-                            scrollPosition = next
-                            if next == .pulled, !refreshing { armed = true }
-                            if next == .resting, armed, dragStartedAtTop == nil { beginRefresh() }
-                        }
-                    }
-                }
-                content()
-            }
-            .frame(minHeight: height + 1, alignment: .top)
-            .contentShape(Rectangle())
-        }
-        .coordinateSpace(name: viewport)
-        .simultaneousGesture(pullGesture)
-        .overlay(alignment: .top) {
-            ProgressView()
-                .tint(Color(uiColor: .secondaryLabel))
-                .padding(.top, 8)
-                .opacity(refreshing || armed ? 1 : pullFraction)
-                .accessibilityLabel("正在刷新")
-                .accessibilityHidden(!refreshing)
-                .allowsHitTesting(false)
-        }
-        .accessibilityAction(named: Text("刷新")) { beginRefresh() }
-        .task(id: refreshing) {
-            guard refreshing else { return }
-            async let indicatorDuration: Void = Task.sleep(nanoseconds: 350_000_000)
-            await action()
-            try? await indicatorDuration
-            if !Task.isCancelled { refreshing = false }
-        }
-        .onChange(of: trackingDrag) { tracking in
-            if !tracking {
-                // Gesture state also resets when scrolling cancels a simultaneous drag.
-                if armed, scrollPosition == .resting { beginRefresh() }
-                dragStartedAtTop = nil
-                pullFraction = 0
-            }
-        }
-        .onDisappear {
-            dragStartedAtTop = nil
-            armed = false
-            refreshing = false
-            pullFraction = 0
-        }
-    }
-
-    private var pullGesture: some Gesture {
-        DragGesture(minimumDistance: 8, coordinateSpace: .named(viewport))
-            .updating($trackingDrag) { _, tracking, _ in tracking = true }
-            .onChanged { drag in
-                if dragStartedAtTop == nil { dragStartedAtTop = scrollPosition != .scrolled }
-                let distance = drag.translation.height
-                if dragStartedAtTop == true, scrollPosition != .scrolled,
-                    distance > abs(drag.translation.width)
-                {
-                    pullFraction = min(1, Double(distance) / 64)
-                    if distance >= 64, !refreshing { armed = true }
-                } else {
-                    pullFraction = 0
-                }
-            }
-            .onEnded { drag in
-                let distance = drag.translation.height
-                let releaseAtTop = dragStartedAtTop == true && scrollPosition != .scrolled
-                if armed || (releaseAtTop && distance >= 64 && distance > abs(drag.translation.width)) {
-                    beginRefresh()
-                }
-                dragStartedAtTop = nil
-                pullFraction = 0
-            }
-    }
-
-    private func beginRefresh() {
-        armed = false
-        if !refreshing { refreshing = true }
-    }
-
-    private enum PullPosition { case pulled, returning, resting, scrolled }
-
-    private func position(_ offset: CGFloat) -> PullPosition {
-        if offset >= 52 { return .pulled }
-        if offset < -5 { return .scrolled }
-        if offset <= 4 { return .resting }
-        return .returning
-    }
-}
-
 private struct ScrollRefreshControl: UIViewRepresentable {
+    var usesPanFallback = false
     let action: @MainActor @Sendable () async -> Void
 
     func makeUIView(context: Context) -> Attachment {
-        Attachment()
+        let view = Attachment(usesPanFallback: usesPanFallback)
+        view.action = action
+        return view
     }
 
     func updateUIView(_ view: Attachment, context: Context) {
         view.action = action
+        if usesPanFallback { view.attachIfNeeded() }
     }
 
     static func dismantleUIView(_ view: Attachment, coordinator: ()) {
@@ -181,10 +82,20 @@ private struct ScrollRefreshControl: UIViewRepresentable {
     final class Attachment: UIView {
         var action: (@MainActor @Sendable () async -> Void)?
         private let refreshControl = UIRefreshControl()
+        private let usesPanFallback: Bool
         private weak var scrollView: UIScrollView?
         private var refresh: Task<Void, Never>?
         private var pendingRelease = false
+        private var startedAtTop = false
         private var previousBounce = false
+
+        init(usesPanFallback: Bool) {
+            self.usesPanFallback = usesPanFallback
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+        }
+
+        required init?(coder: NSCoder) { nil }
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -197,7 +108,16 @@ private struct ScrollRefreshControl: UIViewRepresentable {
 
         override func layoutSubviews() {
             super.layoutSubviews()
-            if window != nil, scrollView == nil { install() }
+            attachIfNeeded()
+        }
+
+        func attachIfNeeded() {
+            guard window != nil else { return }
+            if usesPanFallback, let scrollView, scrollView.refreshControl == nil {
+                scrollView.alwaysBounceVertical = true
+                scrollView.refreshControl = refreshControl
+            }
+            if scrollView == nil { install() }
         }
 
         private func install() {
@@ -224,6 +144,25 @@ private struct ScrollRefreshControl: UIViewRepresentable {
         }
 
         @objc private func scrollPanChanged(_ recognizer: UIPanGestureRecognizer) {
+            if usesPanFallback, let scrollView {
+                switch recognizer.state {
+                case .began:
+                    startedAtTop = scrollView.contentOffset.y <= -scrollView.adjustedContentInset.top + 4
+                case .ended:
+                    defer { startedAtTop = false }
+                    let pull = recognizer.translation(in: scrollView.window)
+                    if startedAtTop, pull.y >= 56, pull.y > abs(pull.x), refresh == nil {
+                        pendingRelease = false
+                        startRefresh(reveal: !refreshControl.isRefreshing)
+                        return
+                    }
+                case .cancelled, .failed:
+                    startedAtTop = false
+                default:
+                    break
+                }
+            }
+
             guard pendingRelease else { return }
             switch recognizer.state {
             case .ended, .cancelled, .failed:
@@ -234,10 +173,18 @@ private struct ScrollRefreshControl: UIViewRepresentable {
             }
         }
 
-        private func startRefresh() {
+        private func startRefresh(reveal: Bool = false) {
             guard refresh == nil, let action else { return }
             refresh = Task {
+                if reveal, let scrollView {
+                    let top = -scrollView.adjustedContentInset.top
+                    refreshControl.beginRefreshing()
+                    let y = top - max(44, refreshControl.bounds.height)
+                    scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: y), animated: true)
+                }
+                async let visible: Void = Task.sleep(nanoseconds: usesPanFallback ? 350_000_000 : 0)
                 await action()
+                if usesPanFallback { try? await visible }
                 await Task.yield()
                 guard !Task.isCancelled else { return }
                 refreshControl.endRefreshing()
@@ -249,6 +196,7 @@ private struct ScrollRefreshControl: UIViewRepresentable {
             refresh?.cancel()
             refresh = nil
             pendingRelease = false
+            startedAtTop = false
             refreshControl.endRefreshing()
             refreshControl.removeTarget(self, action: #selector(valueChanged), for: .valueChanged)
             scrollView?.panGestureRecognizer.removeTarget(self, action: #selector(scrollPanChanged(_:)))

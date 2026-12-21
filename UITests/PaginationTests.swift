@@ -10,8 +10,8 @@ final class PaginationTests: XCTestCase {
         verifyPullToRefresh()
     }
 
-    func testOverscrollRefreshUpdatesTheLatestFeed() {
-        verifyPullToRefresh(using: "--test-scroll-overscroll-refresh")
+    func testPanRefreshUpdatesTheLatestFeed() {
+        verifyPullToRefresh(using: "--test-scroll-pan-refresh")
     }
 
     private func verifyPullToRefresh(using implementation: String? = nil) {
@@ -38,8 +38,8 @@ final class PaginationTests: XCTestCase {
         verifyCollectionsRefresh()
     }
 
-    func testOverscrollRefreshUpdatesCollectionsAndEmptyStarList() {
-        verifyCollectionsRefresh(using: "--test-scroll-overscroll-refresh")
+    func testPanRefreshUpdatesCollectionsAndEmptyStarList() {
+        verifyCollectionsRefresh(using: "--test-scroll-pan-refresh")
     }
 
     func testLegacyRefreshUpdatesCollectionsAndEmptyStarList() {
@@ -69,7 +69,7 @@ final class PaginationTests: XCTestCase {
     private func verifyCollectionsRefresh(using implementation: String? = nil) {
         let app = openCollections(using: implementation)
         let systemVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
-        let shortPull = implementation == "--test-scroll-overscroll-refresh"
+        let shortPull = implementation == "--test-scroll-pan-refresh"
             || (implementation == nil && (16...17).contains(systemVersion))
         let saved = app.buttons["repo-fixture/saved"]
         XCTAssertTrue(saved.waitForExistence(timeout: 5))
