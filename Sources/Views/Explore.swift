@@ -141,9 +141,9 @@ struct Home: View {
     }
 
     private func reload(refresh: Bool = false) async {
-        if #available(iOS 16, *) {
-            shuffled = refresh ? library.data.suggestions(topic).shuffled() : nil
-        }
+        if !refresh, shuffled != nil { shuffled = nil }
+        let refreshSelection = selection
+        let suggestions = library.data.suggestions(topic)
         let filter = Story.queries[topic].map { $0 + " " } ?? ""
         let isLatest = mode == "最新"
         let recent = Date.now.addingTimeInterval(-30 * 86400).ISO8601Format().prefix(10)
@@ -151,7 +151,17 @@ struct Home: View {
             filter + (isLatest ? "created:>\(recent) stars:>10 archived:false" : "stars:>500 archived:false")
         await results.start(
             query, sort: isLatest ? "updated" : "stars",
-            immediately: isLatest || refresh || library.data.suggestions(topic).count < 5, keepPosition: !refresh)
+            immediately: isLatest || refresh || suggestions.count < 5, keepPosition: !refresh)
+
+        guard refresh, !isLatest, !Task.isCancelled, refreshSelection == selection, suggestions.count > 1 else {
+            return
+        }
+        // Leave the existing cards in place until the pull gesture and reload are done.
+        var next = suggestions.shuffled()
+        if next.first?.id == (shuffled ?? suggestions).first?.id {
+            next.swapAt(0, 1)
+        }
+        shuffled = next
     }
 }
 
