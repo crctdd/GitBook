@@ -58,11 +58,9 @@ jobs:
           cp -R "$RUNNER_TEMP/GitBook.xcarchive/Products/Applications/GitBook.app" "$RUNNER_TEMP/Payload/"
           ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/Payload" "$RUNNER_TEMP/GitBook-iphoneos.ipa"
 
-      - name: Upload IPA and archive
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: GitBook-iphoneos-release
-          path: |
-            ${{ runner.temp }}/GitBook-iphoneos.ipa
-            ${{ runner.temp }}/GitBook.xcarchive
+          path: ${{ runner.temp }}/GitBook-iphoneos.ipa
           if-no-files-found: error

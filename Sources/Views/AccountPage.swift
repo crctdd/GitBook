@@ -12,6 +12,7 @@ struct AccountPage: View {
     @State private var disconnectFailure: String?
     @State private var copyCount = 0
     private var account: Account? { library.data.account }
+    private var oauthConfigured: Bool { !GitHubOAuth.live.clientID.isEmpty }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -104,6 +105,10 @@ struct AccountPage: View {
                     .font(.subheadline).lineSpacing(3)
                 primaryButton(account == nil ? "使用 GitHub 登录" : "重新授权 GitHub", symbol: "arrow.up.forward.app") {
                     disconnectFailure = nil
+                    guard oauthConfigured else {
+                        disconnectFailure = "此版本未配置 GitHub 授权 Client ID，请在云端构建 secrets 中配置 GITBOOK_OAUTH_CLIENT_ID。"
+                        return
+                    }
                     login.startWeb(in: library)
                 }.accessibilityIdentifier("web-login")
             }
@@ -126,6 +131,10 @@ struct AccountPage: View {
                         .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                     Button("获取一次性授权码") {
                         disconnectFailure = nil
+                        guard oauthConfigured else {
+                            disconnectFailure = "此版本未配置 GitHub 授权 Client ID，请在云端构建 secrets 中配置 GITBOOK_OAUTH_CLIENT_ID。"
+                            return
+                        }
                         login.start(in: library)
                     }.frame(maxWidth: .infinity, minHeight: 44).buttonStyle(.bordered)
                 }

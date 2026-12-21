@@ -129,7 +129,7 @@ struct ProjectDetail: View {
         VStack(alignment: .leading, spacing: 7) {
             Group {
                 if library.data.account == nil {
-                    CompatNavigationLink(value: Screen.account) { starLabel }
+                    NavigationLink(destination: AccountPage()) { starLabel }
                 } else {
                     Button {
                         if starring == nil { Task { await loadStar() } } else { confirmStar = true }

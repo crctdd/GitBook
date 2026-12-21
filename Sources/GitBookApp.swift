@@ -183,11 +183,11 @@ struct PageBar<Title: View>: View {
     var body: some View {
         HStack(spacing: 0) {
             Menu {
-                CompatNavigationLink(value: Screen.channels) { Label("兴趣频道", systemImage: "slider.horizontal.3") }
-                CompatNavigationLink(value: Screen.following) { Label("我的关注", systemImage: "person.2") }
-                CompatNavigationLink(value: Screen.notes) { Label("私密笔记", systemImage: "lock.doc") }
-                CompatNavigationLink(value: Screen.history) { Label("浏览记录", systemImage: "clock") }
-                CompatNavigationLink(value: Screen.preferences) { Label("设置", systemImage: "gearshape") }
+                NavigationLink(destination: Interests()) { Label("兴趣频道", systemImage: "slider.horizontal.3") }
+                NavigationLink(destination: FollowingList()) { Label("我的关注", systemImage: "person.2") }
+                NavigationLink(destination: CollectionList(screen: .notes)) { Label("私密笔记", systemImage: "lock.doc") }
+                NavigationLink(destination: CollectionList(screen: .history)) { Label("浏览记录", systemImage: "clock") }
+                NavigationLink(destination: Preferences()) { Label("设置", systemImage: "gearshape") }
             } label: {
                 Image(systemName: "line.3.horizontal").font(.system(size: 21, weight: .semibold)).frame(
                     width: 44, height: 44)

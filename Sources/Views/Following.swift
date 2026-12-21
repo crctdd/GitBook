@@ -24,7 +24,7 @@ private struct ConnectFollowing: View {
             Text("连接 GitHub 后，在这里查看你关注的作者和他们最近更新的公开项目。")
                 .font(.subheadline).foregroundStyle(.secondary).lineSpacing(4)
                 .multilineTextAlignment(.center).frame(maxWidth: 276)
-            CompatNavigationLink(value: Screen.account) {
+            NavigationLink(destination: AccountPage()) {
                 Text("去授权登录").font(.headline).padding(.horizontal, 24).padding(.vertical, 5)
             }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule).padding(.top, 10)
         }.frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.top, 90)
@@ -35,7 +35,7 @@ private struct SyncStatus: View {
     @EnvironmentObject private var library: Library
     var body: some View {
         if library.data.account == nil {
-            CompatNavigationLink(value: Screen.account) {
+            NavigationLink(destination: AccountPage()) {
                 HStack {
                     Label("同步 GitHub 关注", systemImage: "person.2")
                     Spacer()
@@ -48,7 +48,7 @@ private struct SyncStatus: View {
                 Text(failure).multilineTextAlignment(.center).foregroundStyle(.secondary)
                 HStack(spacing: 24) {
                     Button("重新同步") { Task { await library.syncFollowing() } }
-                    CompatNavigationLink(value: Screen.account) { Text("重新授权") }
+                    NavigationLink(destination: AccountPage()) { Text("重新授权") }
                 }.buttonStyle(.borderless)
             }.font(.subheadline).frame(maxWidth: .infinity).padding().background(Color.paper)
         } else if library.syncingFollowing || library.data.githubFollowing == nil {

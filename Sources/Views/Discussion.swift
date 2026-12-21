@@ -135,7 +135,7 @@ struct ThreadPage: View {
             if issue.locked || project.archived == true {
                 Text("议题已锁定或仓库已归档").font(.caption).padding()
             } else if library.data.account == nil {
-                CompatNavigationLink(value: Screen.account) { Text("连接 GitHub 后发表评论") }.font(.subheadline.bold()).padding()
+                NavigationLink(destination: AccountPage()) { Text("连接 GitHub 后发表评论") }.font(.subheadline.bold()).padding()
             } else {
                 if let sendError { Text(sendError).foregroundStyle(.red).font(.caption).padding(.horizontal) }
                 HStack {

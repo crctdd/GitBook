@@ -29,7 +29,7 @@ struct SavedPage: View {
                     } description: {
                         Text("连接账号后，可以查看你在 GitHub 上标星的仓库。")
                     } actions: {
-                        CompatNavigationLink(value: Screen.account) { Text("连接 GitHub") }.buttonStyle(.borderedProminent)
+                        NavigationLink(destination: AccountPage()) { Text("连接 GitHub") }.buttonStyle(.borderedProminent)
                     }.padding(.top, 95)
                 } else {
                     if items.isEmpty && !loading && error == nil {
@@ -103,14 +103,14 @@ struct ProfilePage: View {
             HStack {
                 Text("我的").font(.title2.bold())
                 Spacer()
-                CompatNavigationLink(value: Screen.preferences) {
+                NavigationLink(destination: Preferences()) {
                     Image(systemName: "gearshape").font(.title3).frame(width: 44, height: 44)
                 }.accessibilityLabel("设置")
             }.padding(.horizontal, 18).foregroundStyle(.primary)
             ScrollView {
                 VStack(spacing: 15) {
                     VStack(spacing: 19) {
-                        CompatNavigationLink(value: Screen.account) {
+                        NavigationLink(destination: AccountPage()) {
                             HStack(spacing: 13) {
                                 Picture(
                                     url: data.account?.avatar_url.flatMap(URL.init(string:))
@@ -231,8 +231,8 @@ struct Preferences: View {
     var body: some View {
         Form {
             Section("账号与偏好") {
-                CompatNavigationLink(value: Screen.account) { Text("GitHub 账号") }
-                CompatNavigationLink(value: Screen.channels) { Text("兴趣频道") }
+                NavigationLink(destination: AccountPage()) { Text("GitHub 账号") }
+                NavigationLink(destination: Interests()) { Text("兴趣频道") }
                 Picker("外观", selection: $appearance) {
                     Text("跟随系统").tag(0)
                     Text("浅色").tag(1)
