@@ -3,9 +3,17 @@ import XCTest
 @MainActor
 final class PaginationTests: XCTestCase {
     func testPullToRefreshUpdatesTheLatestFeed() {
+        verifyPullToRefresh(using: "--test-scroll-refresh-control")
+    }
+
+    func testOverscrollRefreshUpdatesTheLatestFeed() {
+        verifyPullToRefresh(using: "--test-scroll-overscroll-refresh")
+    }
+
+    private func verifyPullToRefresh(using implementation: String) {
         let app = XCUIApplication()
         app.launchArguments = [
-            "--ui-tests", "--pagination-fixture", "--test-scroll-refresh-control",
+            "--ui-tests", "--pagination-fixture", implementation,
             "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
         ]
         app.launch()
