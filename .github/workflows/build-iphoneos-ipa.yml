@@ -106,6 +106,7 @@ jobs:
           xcodebuild test -project GitBook.xcodeproj -scheme GitBook \
             -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO \
             "${refresh_tests[@]}" \
+            -only-testing:GitBookUITests/PaginationTests/testSavedRefreshButtonUpdatesCollection \
             -only-testing:GitBookTests/OAuthTests/testDeviceCodeRetriesTemporaryGitHubFailureOnce \
             -only-testing:GitBookUITests/FlowTests/testHomeMenuOpensEachDestination \
             -only-testing:GitBookUITests/AccountTests/testDefaultWebLoginReturnsToProfile \

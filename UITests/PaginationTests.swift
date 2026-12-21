@@ -46,7 +46,16 @@ final class PaginationTests: XCTestCase {
         verifyCollectionsRefresh(using: "--test-scroll-refresh-control")
     }
 
-    private func verifyCollectionsRefresh(using implementation: String? = nil) {
+    func testSavedRefreshButtonUpdatesCollection() {
+        let app = openCollections()
+        let saved = app.buttons["repo-fixture/saved"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        XCTAssertEqual(saved.label, "收藏初始资料")
+        app.buttons["刷新收藏夹"].tap()
+        expectLabel("收藏资料已更新", on: saved)
+    }
+
+    private func openCollections(using implementation: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "--ui-tests", "--saved-refresh-fixture", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
@@ -54,38 +63,51 @@ final class PaginationTests: XCTestCase {
         if let implementation { app.launchArguments.append(implementation) }
         app.launch()
         app.buttons["收藏"].firstMatch.tap()
+        return app
+    }
 
+    private func verifyCollectionsRefresh(using implementation: String? = nil) {
+        let app = openCollections(using: implementation)
+        let systemVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        let shortPull = implementation == "--test-scroll-overscroll-refresh"
+            || (implementation == nil && (16...17).contains(systemVersion))
         let saved = app.buttons["repo-fixture/saved"]
         XCTAssertTrue(saved.waitForExistence(timeout: 5))
         XCTAssertEqual(saved.label, "收藏初始资料")
-        pullToRefresh(in: app)
-        let savedUpdated = NSPredicate(format: "label == %@", "收藏资料已更新")
-        expectation(for: savedUpdated, evaluatedWith: saved)
-        waitForExpectations(timeout: 8)
+        pullToRefresh(in: app, shortPull: shortPull)
+        expectLabel("收藏资料已更新", on: saved)
 
         app.buttons["喜欢"].firstMatch.tap()
         let liked = app.buttons["repo-fixture/liked"]
         XCTAssertTrue(liked.waitForExistence(timeout: 5))
         XCTAssertEqual(liked.label, "喜欢初始资料")
-        pullToRefresh(in: app)
-        let likedUpdated = NSPredicate(format: "label == %@", "喜欢资料已更新")
-        expectation(for: likedUpdated, evaluatedWith: liked)
-        waitForExpectations(timeout: 8)
+        pullToRefresh(in: app, shortPull: shortPull)
+        expectLabel("喜欢资料已更新", on: liked)
 
         app.buttons["GitHub Star"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["还没有GitHub Star的项目"].waitForExistence(timeout: 5))
-        pullToRefresh(in: app)
+        pullToRefresh(in: app, shortPull: shortPull)
         XCTAssertTrue(app.buttons["repo-fixture/refreshed-star"].waitForExistence(timeout: 8))
     }
 
-    private func pullToRefresh(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    private func expectLabel(_ label: String, on element: XCUIElement) {
+        expectation(for: NSPredicate(format: "label == %@", label), evaluatedWith: element)
+        waitForExpectations(timeout: 8)
+    }
+
+    private func pullToRefresh(
+        in app: XCUIApplication, shortPull: Bool = false,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
         guard let feed = app.scrollViews.allElementsBoundByIndex.first(where: {
             $0.isHittable && $0.frame.height > app.frame.height / 2
         }) else {
             return XCTFail("找不到可以下拉的列表", file: file, line: line)
         }
         let start = feed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
-        let end = feed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        let end = shortPull
+            ? start.withOffset(CGVector(dx: 0, dy: 96))
+            : feed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
         start.press(forDuration: 0.1, thenDragTo: end)
     }
 

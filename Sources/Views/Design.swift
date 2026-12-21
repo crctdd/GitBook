@@ -47,65 +47,117 @@ struct RefreshableScrollView<Content: View>: View {
     }
 }
 
-/// On iOS 16–17, use the scroll position to start the refresh after the pull returns to the top.
+/// On iOS 16–17, also recognize a downward drag when short content does not bounce far enough.
 private struct OverscrollRefreshView<Content: View>: View {
     let axes: Axis.Set
     let action: @MainActor @Sendable () async -> Void
     @ViewBuilder var content: () -> Content
     @Namespace private var viewport
+    @GestureState private var trackingDrag = false
+    @State private var scrollPosition = PullPosition.resting
     @State private var armed = false
+    @State private var dragStartedAtTop: Bool?
+    @State private var pullFraction = 0.0
     @State private var refreshing = false
 
     var body: some View {
         GeometryReader { geometry in
-            ScrollView(axes) {
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: 0).background {
-                        GeometryReader { marker in
-                            Color.clear.onChange(of: position(marker.frame(in: .named(viewport)).minY)) { position in
-                                switch position {
-                                case .pulled:
-                                    if !refreshing { armed = true }
-                                case .returning:
-                                    break
-                                case .resting:
-                                    if armed { refreshing = true }
-                                    armed = false
-                                }
-                            }
-                        }
-                    }
-                    // Put the system spinner above the cards without covering interactive content.
-                    ProgressView()
-                        .accessibilityLabel("正在刷新")
-                        .frame(height: refreshing ? 36 : 0)
-                        .clipped()
-                        .opacity(refreshing ? 1 : 0)
-                        .animation(.easeInOut(duration: 0.2), value: refreshing)
-                        .accessibilityHidden(!refreshing)
-                        .allowsHitTesting(false)
-                    content()
-                }
-                .frame(minHeight: geometry.size.height + 1, alignment: .top)
-            }
-            .coordinateSpace(name: viewport)
-            .accessibilityAction(named: Text("刷新")) { refreshing = true }
-            .task(id: refreshing) {
-                guard refreshing else { return }
-                await action()
-                if !Task.isCancelled { refreshing = false }
-            }
-            .onDisappear {
-                refreshing = false
-                armed = false
+            if #available(iOS 16.4, *) {
+                scrollView(height: geometry.size.height).scrollBounceBehavior(.always, axes: .vertical)
+            } else {
+                scrollView(height: geometry.size.height)
             }
         }
     }
 
-    private enum PullPosition { case pulled, returning, resting }
+    private func scrollView(height: CGFloat) -> some View {
+        ScrollView(axes) {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: 0).background {
+                    GeometryReader { marker in
+                        Color.clear.onChange(of: position(marker.frame(in: .named(viewport)).minY)) { next in
+                            scrollPosition = next
+                            if next == .pulled, !refreshing { armed = true }
+                            if next == .resting, armed, dragStartedAtTop == nil { beginRefresh() }
+                        }
+                    }
+                }
+                content()
+            }
+            .frame(minHeight: height + 1, alignment: .top)
+            .contentShape(Rectangle())
+        }
+        .coordinateSpace(name: viewport)
+        .simultaneousGesture(pullGesture)
+        .overlay(alignment: .top) {
+            ProgressView()
+                .tint(Color(uiColor: .secondaryLabel))
+                .padding(.top, 8)
+                .opacity(refreshing || armed ? 1 : pullFraction)
+                .accessibilityLabel("正在刷新")
+                .accessibilityHidden(!refreshing)
+                .allowsHitTesting(false)
+        }
+        .accessibilityAction(named: Text("刷新")) { beginRefresh() }
+        .task(id: refreshing) {
+            guard refreshing else { return }
+            async let indicatorDuration: Void = Task.sleep(nanoseconds: 350_000_000)
+            await action()
+            try? await indicatorDuration
+            if !Task.isCancelled { refreshing = false }
+        }
+        .onChange(of: trackingDrag) { tracking in
+            if !tracking {
+                // Gesture state also resets when scrolling cancels a simultaneous drag.
+                if armed, scrollPosition == .resting { beginRefresh() }
+                dragStartedAtTop = nil
+                pullFraction = 0
+            }
+        }
+        .onDisappear {
+            dragStartedAtTop = nil
+            armed = false
+            refreshing = false
+            pullFraction = 0
+        }
+    }
+
+    private var pullGesture: some Gesture {
+        DragGesture(minimumDistance: 8, coordinateSpace: .named(viewport))
+            .updating($trackingDrag) { _, tracking, _ in tracking = true }
+            .onChanged { drag in
+                if dragStartedAtTop == nil { dragStartedAtTop = scrollPosition != .scrolled }
+                let distance = drag.translation.height
+                if dragStartedAtTop == true, scrollPosition != .scrolled,
+                    distance > abs(drag.translation.width)
+                {
+                    pullFraction = min(1, Double(distance) / 64)
+                    if distance >= 64, !refreshing { armed = true }
+                } else {
+                    pullFraction = 0
+                }
+            }
+            .onEnded { drag in
+                let distance = drag.translation.height
+                let releaseAtTop = dragStartedAtTop == true && scrollPosition != .scrolled
+                if armed || (releaseAtTop && distance >= 64 && distance > abs(drag.translation.width)) {
+                    beginRefresh()
+                }
+                dragStartedAtTop = nil
+                pullFraction = 0
+            }
+    }
+
+    private func beginRefresh() {
+        armed = false
+        if !refreshing { refreshing = true }
+    }
+
+    private enum PullPosition { case pulled, returning, resting, scrolled }
 
     private func position(_ offset: CGFloat) -> PullPosition {
         if offset >= 52 { return .pulled }
+        if offset < -5 { return .scrolled }
         if offset <= 4 { return .resting }
         return .returning
     }

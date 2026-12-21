@@ -12,7 +12,8 @@ struct SavedPage: View {
     @State private var loading = false
     @State private var page = 1
     @State private var more = false
-    @State private var updatingCollection = false
+    @State private var refreshInProgress = false
+    @State private var manualRefresh = false
     @State private var collectionError: String?
     private var data: LibraryData { library.data }
 
@@ -35,7 +36,28 @@ struct SavedPage: View {
     var body: some View {
         VStack(spacing: 0) {
             PageBar { Text("收藏夹").font(.headline) }
-            Segment(options: ["收藏", "喜欢", "GitHub Star"], selected: $segment)
+            HStack(spacing: 0) {
+                Segment(options: ["收藏", "喜欢", "GitHub Star"], selected: $segment)
+                Button {
+                    manualRefresh = true
+                    Task {
+                        await refreshSelected()
+                        manualRefresh = false
+                    }
+                } label: {
+                    Group {
+                        if manualRefresh {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Image(systemName: "arrow.clockwise").font(.system(size: 16, weight: .semibold))
+                        }
+                    }.frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("刷新收藏夹")
+                .disabled(refreshInProgress || manualRefresh || (segment == "GitHub Star" && data.account == nil))
+                .padding(.trailing, 6)
+            }
             RefreshableScrollView {
                 await refreshSelected()
             } content: {
@@ -75,6 +97,9 @@ struct SavedPage: View {
         }
     }
     private func refreshSelected() async {
+        guard !refreshInProgress else { return }
+        refreshInProgress = true
+        defer { refreshInProgress = false }
         await FetchPolicy.refresh {
             if segment == "GitHub Star" {
                 await refreshStars()
@@ -85,14 +110,11 @@ struct SavedPage: View {
     }
 
     private func refreshCollection() async {
-        guard !updatingCollection else { return }
         let selected = segment
         let connection = library.connectionID
         let projects = items
         let fetch = fetchProject
         collectionError = nil
-        updatingCollection = true
-        defer { updatingCollection = false }
 
         // Batch requests so large collections leave room for interactive GitHub requests.
         for start in stride(from: 0, to: projects.count, by: 4) {
