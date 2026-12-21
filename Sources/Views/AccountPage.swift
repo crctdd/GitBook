@@ -14,10 +14,9 @@ struct AccountPage: View {
     private var account: Account? { library.data.account }
 
     var body: some View {
-        ScrollViewReader { proxy in
+        VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 20) {
-                    Color.clear.frame(height: 0).id("top")
                     switch login.phase {
                     case .idle: intro
                     case .web: progress("请在 GitHub 窗口中确认登录…")
@@ -60,7 +59,8 @@ struct AccountPage: View {
                     }
                 }.padding(.horizontal, 20).padding(.bottom, 24)
             }
-            .onChange(of: login.phase) { _ in proxy.scrollTo("top", anchor: .top) }
+            // iOS 15 can retain an invalid offset when the authorization content changes height.
+            .id(login.phase)
         }
         .background(Color.mist).navigationTitle("GitHub 账号").navigationBarTitleDisplayMode(.inline)
         .navigationBarHidden(false)
