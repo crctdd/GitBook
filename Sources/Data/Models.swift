@@ -12,7 +12,7 @@ enum Resources {
 
 struct Account: Codable, Hashable, Sendable, Identifiable {
     var id: String { login.lowercased() }
-    var profileURL: URL { URL(string: "https://github.com")!.appending(path: login) }
+    var profileURL: URL { URL(string: "https://github.com")!.appendingPathComponent(login) }
     var avatar: URL? {
         avatar_url.flatMap(URL.init(string:)) ?? URL(string: "https://github.com/\(login).png?size=120")
     }
@@ -38,7 +38,7 @@ struct Project: Identifiable, Codable, Hashable, Sendable {
     var id: String { full_name.lowercased() }
     var name: String { String(full_name.split(separator: "/").last ?? "") }
     var author: String { owner?.login ?? String(full_name.split(separator: "/").first ?? "") }
-    var web: URL { URL(string: "https://github.com")!.appending(path: full_name) }
+    var web: URL { URL(string: "https://github.com")!.appendingPathComponent(full_name) }
     var avatar: URL? { URL(string: owner?.avatar_url ?? "https://github.com/\(author).png?size=100") }
     var date: String { String((pushed_at ?? "").prefix(10)) }
     var story: Story? { Story.lookup[id] }
@@ -60,14 +60,15 @@ struct Project: Identifiable, Codable, Hashable, Sendable {
     static func parse(_ input: String) -> String? {
         var raw = input.trimmed
         if raw.lowercased().hasPrefix("github.com/") { raw = "https://" + raw }
-        if let url = URL(string: raw), let host = url.host()?.lowercased() {
+        if let url = URL(string: raw), let host = url.host?.lowercased() {
             guard ["https", "http"].contains(url.scheme?.lowercased() ?? ""),
                 ["github.com", "www.github.com"].contains(host), url.user == nil
             else { return nil }
-            raw = url.path().split(separator: "/").prefix(2).joined(separator: "/")
+            raw = url.path.split(separator: "/").prefix(2).joined(separator: "/")
         }
         if raw.hasSuffix(".git") { raw.removeLast(4) }
-        guard raw.wholeMatch(of: /[a-zA-Z0-9-]{1,39}\/[a-zA-Z0-9._-]{1,100}/) != nil,
+        let pattern = "^[a-zA-Z0-9-]{1,39}/[a-zA-Z0-9._-]{1,100}$"
+        guard raw.range(of: pattern, options: .regularExpression) != nil,
             !raw.hasSuffix("/.."), !raw.hasSuffix("/.")
         else { return nil }
         return raw

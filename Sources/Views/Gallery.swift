@@ -24,7 +24,7 @@ struct Gallery: View {
                 }.font(.caption2.weight(.semibold)).foregroundStyle(.white).padding(7)
                     .background(.black.opacity(0.5), in: .capsule).padding(10).allowsHitTesting(false)
             }
-            .onChange(of: urls, initial: true) { index = urls.first }
+            .onAppear { index = urls.first }.onChange(of: urls) { _ in index = urls.first }
             .fullScreenCover(isPresented: $zoom) {
                 ZStack(alignment: .topTrailing) {
                     Color.black.ignoresSafeArea()

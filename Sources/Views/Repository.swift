@@ -2,13 +2,28 @@ import SwiftUI
 import Translation
 
 enum Readme {
+    static func imageMatches(in text: String) -> [(String?, String?)] {
+        let pattern = #"!\[[^\]]*\]\(([^)\n]+)\)|<img[^>]*?src=["']([^"']+)["']"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        return regex.matches(in: text, range: range).map { match in
+            func value(_ index: Int) -> String? {
+                guard match.range(at: index).location != NSNotFound,
+                    let range = Range(match.range(at: index), in: text)
+                else { return nil }
+                return String(text[range])
+            }
+            return (value(1), value(2))
+        }
+    }
+
     static func previewImages(_ text: String, in project: Project) -> [URL] {
-        let base = URL(string: "https://raw.githubusercontent.com")!.appending(path: project.full_name)
-            .appending(path: project.default_branch ?? "HEAD", directoryHint: .isDirectory)
-        let candidates = text.matches(of: /!\[[^\]]*\]\(([^)\n]+)\)|<img[^>]*?src=["']([^"']+)["']/)
+        let base = URL(string: "https://raw.githubusercontent.com")!.appendingPathComponent(project.full_name)
+            .appendingPathComponent(project.default_branch ?? "HEAD")
+        let candidates = Readme.imageMatches(in: text)
         var urls: [URL] = []
         for match in candidates {
-            guard let path = match.1 ?? match.2 else { continue }
+            guard let path = match.0 ?? match.1 else { continue }
             var raw = String(path).trimmed
             if raw.hasPrefix("https://github.com/") && raw.contains("/blob/") {
                 raw = raw.replacingOccurrences(of: "https://github.com/", with: "https://raw.githubusercontent.com/")
@@ -21,7 +36,7 @@ enum Readme {
                     "avatar", "telegram",
                 ].contains(where: lower.contains),
                 let url = URL(string: raw, relativeTo: base)?.absoluteURL, url.scheme == "https",
-                let host = url.host()?.lowercased(), host == "github.com" || host.hasSuffix(".githubusercontent.com"),
+                let host = url.host?.lowercased(), host == "github.com" || host.hasSuffix(".githubusercontent.com"),
                 ["png", "jpeg", "jpg", "gif", "webp"].contains(url.pathExtension.lowercased())
                     || lower.contains("/assets/")
             else { continue }
@@ -48,15 +63,6 @@ struct RepositoryPage: View {
         }
         .onAppear { if mode.isEmpty { mode = initial } }
         .navigationTitle(project.name).navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(for: RepoFile.self) { file in
-            Group {
-                if file.folder {
-                    FileList(project: project, path: file.path)
-                } else {
-                    FileReader(project: project, file: file)
-                }
-            }.navigationTitle(file.name).navigationBarTitleDisplayMode(.inline)
-        }
     }
 }
 
@@ -89,10 +95,16 @@ struct FileList: View {
             } else if loading {
                 ProgressView().padding()
             } else if shown.isEmpty {
-                ContentUnavailableView("未找到文件", systemImage: "folder")
+                CompatUnavailableView("未找到文件", systemImage: "folder")
             }
             List(shown) { file in
-                NavigationLink(value: file) {
+                NavigationLink(destination: Group {
+                    if file.folder {
+                        FileList(project: project, path: file.path)
+                    } else {
+                        FileReader(project: project, file: file)
+                    }
+                }) {
                     HStack(spacing: 12) {
                         Image(systemName: file.folder ? "folder.fill" : file.image ? "photo" : "doc.text")
                             .foregroundStyle(file.folder ? Color.blue : Color.secondary).frame(width: 21)
@@ -104,7 +116,7 @@ struct FileList: View {
                         }
                     }.padding(.vertical, 4)
                 }
-            }.listStyle(.plain).scrollDismissesKeyboard(.immediately).refreshable {
+            }.listStyle(.plain).refreshable {
                 await FetchPolicy.refresh { await load() }
             }
         }.task { if files.isEmpty { await load() } }
@@ -156,7 +168,7 @@ struct FileReader: View {
                 Link(
                     "GitHub ↗",
                     destination: file?.html_url
-                        ?? project.web.appending(path: "blob/\(project.default_branch ?? "HEAD")/README.md"))
+                        ?? project.web.appendingPathComponent("blob/\(project.default_branch ?? "HEAD")/README.md"))
             }.font(.subheadline).padding(.horizontal, 18).frame(height: 44)
             Divider()
             if let message {
@@ -184,7 +196,7 @@ struct FileReader: View {
                 }.background(Color.mist).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }.task { if loading { await load() } }
-            .translationPresentation(isPresented: $translate, text: String(content.prefix(8000)))
+            .systemTranslation(isPresented: $translate, text: String(content.prefix(8000)))
     }
     private func load() async {
         message = nil
@@ -212,13 +224,14 @@ struct FileReader: View {
         } catch { if !Task.isCancelled { message = error.userMessage } }
     }
     nonisolated private static func render(_ text: String, project: Project) async -> AttributedString {
-        let clean = text.replacing(/<[^>\n]+>/, with: "").replacing(/!\[[^\]]*\]\([^\n)]*\)/, with: "")
-            .replacing(/\n{3,}/, with: "\n\n").trimmed
+        let clean = text
+            .replacingOccurrences(of: "<[^>\n]+>", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "!\\[[^\\]]*\\]\\([^\\n)]*\\)", with: "", options: .regularExpression)
+            .replacingOccurrences(of: "\\n{3,}", with: "\\n\\n", options: .regularExpression).trimmed
         return
             (try? AttributedString(
                 markdown: clean, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace),
-                baseURL: project.web.appending(
-                    path: "blob/\(project.default_branch ?? "HEAD")", directoryHint: .isDirectory)))
+                baseURL: project.web.appendingPathComponent("blob/\(project.default_branch ?? "HEAD")")))
             ?? AttributedString(clean)
     }
 }
@@ -246,7 +259,7 @@ struct Commits: View {
                                 Text(entry.commit.author?.name ?? "GitHub")
                                 Text(String((entry.commit.author?.date ?? "").prefix(10)))
                                 Spacer()
-                                Text(entry.sha.prefix(7)).monospaced().foregroundStyle(.blue)
+                                Text(entry.sha.prefix(7)).font(.system(.caption, design: .monospaced)).foregroundStyle(.blue)
                             }.font(.caption).foregroundStyle(.secondary)
                         }.padding(.vertical, 6)
                     }.foregroundStyle(Color.primary)

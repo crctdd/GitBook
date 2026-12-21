@@ -2,10 +2,10 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct AccountPage: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @State private var login = GitHubSignIn.appLogin()
+    @StateObject private var login = GitHubSignIn.appLogin()
     @State private var showDevice = false
     @State private var logout = false
     @State private var disconnecting = false
@@ -60,17 +60,17 @@ struct AccountPage: View {
                     }
                 }.padding(.horizontal, 20).padding(.bottom, 24)
             }
-            .onChange(of: login.phase) { proxy.scrollTo("top", anchor: .top) }
+            .onChange(of: login.phase) { _ in proxy.scrollTo("top", anchor: .top) }
         }
         .background(Color.mist).navigationTitle("GitHub 账号").navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("在此设备断开 GitHub 连接？", isPresented: $logout, titleVisibility: .visible) {
             Button("断开连接", role: .destructive) { disconnect() }
         }
-        .onChange(of: scenePhase, initial: true) { login.inBackground = scenePhase == .background }
-        .sensoryFeedback(.selection, trigger: copyCount)
+        .onAppear { login.inBackground = scenePhase == .background }.onChange(of: scenePhase) { _ in login.inBackground = scenePhase == .background }
+
         .task(id: login.phase) {
             if login.phase == .connected {
-                try? await Task.sleep(for: .milliseconds(650))
+                try? await Task.sleep(nanoseconds: 650_000_000)
                 if !Task.isCancelled { dismiss() }
             }
         }
@@ -157,7 +157,7 @@ struct AccountPage: View {
                 .background(Color.mist, in: .rect(cornerRadius: 14))
                 .accessibilityIdentifier("github-user-code").privacySensitive()
             HStack {
-                Text(timerInterval: Date.distantPast...code.expiration, countsDown: true, showsHours: false)
+                Text(code.expiration, style: .timer)
                     .monospacedDigit().fixedSize()
                 Text("后失效")
                 Spacer()
@@ -249,7 +249,7 @@ extension GitHubSignIn {
                                     .utf8)
                         }
                         if exerciseWindow, await window.isPresented {
-                            try await Task.sleep(for: .seconds(18))
+                            try await Task.sleep(nanoseconds: 18_000_000_000)
                             return Data(#"{"access_token":"fixture-value"}"#.utf8)
                         }
                         return Data(#"{"error":"authorization_pending"}"#.utf8)

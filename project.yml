@@ -3,7 +3,7 @@ options:
   createIntermediateGroups: true
   developmentLanguage: zh-Hans
   deploymentTarget:
-    iOS: "18.0"
+    iOS: "15.0"
 settings:
   base:
     SWIFT_VERSION: "6.0"

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SavedPage: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     @State private var segment = "收藏"
     @State private var starred: [Project] = []
     @State private var listAccount: String?
@@ -24,16 +24,16 @@ struct SavedPage: View {
             Segment(options: ["收藏", "喜欢", "GitHub Star"], selected: $segment)
             ScrollView {
                 if segment == "GitHub Star" && data.account == nil {
-                    ContentUnavailableView {
+                    CompatUnavailableView {
                         Label("同步你的 Star", systemImage: "star")
                     } description: {
                         Text("连接账号后，可以查看你在 GitHub 上标星的仓库。")
                     } actions: {
-                        NavigationLink("连接 GitHub", value: Screen.account).buttonStyle(.borderedProminent)
+                        CompatNavigationLink(value: Screen.account) { Text("连接 GitHub") }.buttonStyle(.borderedProminent)
                     }.padding(.top, 95)
                 } else {
                     if items.isEmpty && !loading && error == nil {
-                        ContentUnavailableView(
+                        CompatUnavailableView(
                             "还没有\(segment)的项目", systemImage: segment == "喜欢" ? "heart" : "bookmark",
                             description: Text("在项目详情里标记，之后就能在这里找到。")
                         ).padding(.top, 95)
@@ -96,21 +96,21 @@ struct SavedPage: View {
 }
 
 struct ProfilePage: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     private var data: LibraryData { library.data }
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Text("我的").font(.title2.bold())
                 Spacer()
-                NavigationLink(value: Screen.preferences) {
+                CompatNavigationLink(value: Screen.preferences) {
                     Image(systemName: "gearshape").font(.title3).frame(width: 44, height: 44)
                 }.accessibilityLabel("设置")
             }.padding(.horizontal, 18).foregroundStyle(.primary)
             ScrollView {
                 VStack(spacing: 15) {
                     VStack(spacing: 19) {
-                        NavigationLink(value: Screen.account) {
+                        CompatNavigationLink(value: Screen.account) {
                             HStack(spacing: 13) {
                                 Picture(
                                     url: data.account?.avatar_url.flatMap(URL.init(string:))
@@ -153,7 +153,7 @@ struct ProfilePage: View {
         }
     }
     private func row(_ name: String, _ symbol: String, _ screen: Screen) -> some View {
-        NavigationLink(value: screen) {
+        CompatNavigationLink(value: screen) {
             HStack(spacing: 12) {
                 Image(systemName: symbol).foregroundStyle(Color.pop).frame(width: 26)
                 Text(name).font(.body)
@@ -163,7 +163,7 @@ struct ProfilePage: View {
         }.buttonStyle(.plain)
     }
     private func countLink(_ label: String, _ number: Int, _ screen: Screen) -> some View {
-        NavigationLink(value: screen) {
+        CompatNavigationLink(value: screen) {
             VStack(spacing: 5) {
                 Text("\(number)").font(.title3.bold())
                 Text(label).font(.caption).foregroundStyle(.secondary)
@@ -173,7 +173,7 @@ struct ProfilePage: View {
 }
 
 struct CollectionList: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let screen: Screen
     @State private var clear = false
     private var data: LibraryData { library.data }
@@ -194,12 +194,12 @@ struct CollectionList: View {
     var body: some View {
         Group {
             if rows.isEmpty {
-                ContentUnavailableView(
+                CompatUnavailableView(
                     "暂无\(title)", systemImage: screen == .notes ? "lock.doc" : "tray",
                     description: Text("去发现页看看喜欢的开源项目吧。"))
             } else {
                 List(rows) { p in
-                    NavigationLink(value: p) {
+                    CompatNavigationLink(value: p) {
                         VStack(alignment: .leading, spacing: 9) {
                             HStack {
                                 Avatar(project: p)
@@ -225,14 +225,14 @@ struct CollectionList: View {
 }
 
 struct Preferences: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     @AppStorage("appearance") private var appearance = 0
     @State private var clear = false
     var body: some View {
         Form {
             Section("账号与偏好") {
-                NavigationLink("GitHub 账号", value: Screen.account)
-                NavigationLink("兴趣频道", value: Screen.channels)
+                CompatNavigationLink(value: Screen.account) { Text("GitHub 账号") }
+                CompatNavigationLink(value: Screen.channels) { Text("兴趣频道") }
                 Picker("外观", selection: $appearance) {
                     Text("跟随系统").tag(0)
                     Text("浅色").tag(1)
@@ -284,9 +284,9 @@ struct Preferences: View {
 }
 
 struct AuthorPage: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let creator: Creator
-    @State private var results = Results()
+    @StateObject private var results = Results()
     private var author: Account { creator.author }
     private var project: Project? {
         creator.project ?? library.data.records.values.first { $0.author.lowercased() == author.id }
@@ -308,7 +308,7 @@ struct AuthorPage: View {
                 }.padding(18).background(Color.paper)
                 let items = ([creator.project].compactMap { $0 } + results.items).distinct()
                 if items.isEmpty, results.receivedFirstPage, results.error == nil {
-                    ContentUnavailableView("暂无公开项目", systemImage: "folder")
+                    CompatUnavailableView("暂无公开项目", systemImage: "folder")
                 }
                 Waterfall(items: items)
                 Pager(results: results)
@@ -329,7 +329,7 @@ struct GitHubFollowLink: View {
 }
 
 struct FollowButton: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let project: Project
     private var active: Bool { library.data.follows(project) }
     var body: some View {
@@ -345,7 +345,7 @@ struct FollowButton: View {
                     .padding(.vertical, 6).padding(.horizontal, 12)
                     .overlay(Capsule().stroke(active ? Color.secondary.opacity(0.45) : Color.pop, lineWidth: 1))
                     .padding(.vertical, 6)
-            }.buttonStyle(.plain).sensoryFeedback(.selection, trigger: active)
+            }.buttonStyle(.plain)
         }
     }
 }

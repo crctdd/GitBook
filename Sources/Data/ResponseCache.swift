@@ -2,17 +2,17 @@ import CryptoKit
 import Foundation
 import ImageIO
 
-@MainActor @Observable
-final class CacheNotice {
+@MainActor
+final class CacheNotice: ObservableObject {
     static let shared = CacheNotice()
-    private(set) var text: String?
+    @Published private(set) var text: String?
     private var last = Date.distantPast
     func display(_ message: String) {
         guard Date().timeIntervalSince(last) > 15 else { return }
         last = Date()
         text = message
         Task {
-            try? await Task.sleep(for: .seconds(4))
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
             text = nil
         }
     }
@@ -101,9 +101,9 @@ actor ResponseCache {
         let response: HTTPURLResponse
     }
     enum Kind { case api, image, trend }
-    static let api = ResponseCache(folder: URL.cachesDirectory.appending(path: "GitBook/api"), capacity: 50_000_000)
+    static let api = ResponseCache(folder: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("GitBook/api"), capacity: 50_000_000)
     static let images = ResponseCache(
-        folder: URL.cachesDirectory.appending(path: "GitBook/images"), capacity: 200_000_000, memory: 0)
+        folder: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("GitBook/images"), capacity: 200_000_000, memory: 0)
     private let folder: URL?
     private let capacity: Int
     private let memory: Int
@@ -164,14 +164,14 @@ actor ResponseCache {
         order.removeAll { $0 == key }
         sizes[key] = nil
         stamp[key] = nil
-        if let folder { try? FileManager.default.removeItem(at: folder.appending(path: key + ".cache")) }
+        if let folder { try? FileManager.default.removeItem(at: folder.appendingPathComponent(key + ".cache")) }
     }
     private func store(_ entry: Entry, for key: String) {
         remember(entry, for: key)
         guard let folder, entry.data.count <= capacity else { return }
         indexFiles()
         do {
-            let file = folder.appending(path: key + ".cache")
+            let file = folder.appendingPathComponent(key + ".cache")
             let data = try PropertyListEncoder().encode(entry)
             try data.write(to: file, options: [.atomic, .completeFileProtection])
             sizes[key] = data.count
@@ -194,7 +194,7 @@ actor ResponseCache {
         guard let folder else { return nil }
         indexFiles()
         guard sizes[key] != nil else { return nil }
-        let file = folder.appending(path: key + ".cache")
+        let file = folder.appendingPathComponent(key + ".cache")
         guard let data = try? Data(contentsOf: file),
             let entry = try? PropertyListDecoder().decode(Entry.self, from: data)
         else {

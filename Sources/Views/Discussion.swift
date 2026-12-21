@@ -30,7 +30,7 @@ struct Discussion: View {
                 Text("最近没有开放的议题。").foregroundStyle(.secondary).font(.subheadline)
             } else {
                 ForEach(issues.prefix(expanded ? 30 : 4)) { issue in
-                    NavigationLink(value: ThreadScreen(project: project, issue: issue)) {
+                    CompatNavigationLink(value: ThreadScreen(project: project, issue: issue)) {
                         VStack(alignment: .leading, spacing: 7) {
                             Text(issue.title).font(.subheadline.weight(.medium)).multilineTextAlignment(.leading)
                                 .lineLimit(3)
@@ -47,13 +47,12 @@ struct Discussion: View {
                 if issues.count > 4 { Button(expanded ? "收起议题" : "展开更多议题") { expanded.toggle() }.font(.subheadline) }
             }
             if project.has_issues != false {
-                Link("前往 GitHub 查看全部议题 ↗", destination: project.web.appending(path: "issues"))
+                Link("前往 GitHub 查看全部议题 ↗", destination: project.web.appendingPathComponent("issues"))
                     .font(.footnote).foregroundStyle(.blue)
             }
         }
-        .onScrollVisibilityChange(threshold: 0.01) { visible = $0 }
-        .task(id: visible) {
-            if visible && !loaded && failure == nil { await load() }
+        .task {
+            if !loaded && failure == nil { await load() }
         }
     }
     private func load() async {
@@ -72,7 +71,7 @@ struct Discussion: View {
 }
 
 struct ThreadPage: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let project: Project
     let issue: Issue
     @State private var replies: [Comment] = []
@@ -124,9 +123,9 @@ struct ThreadPage: View {
                             Text("还没有评论").font(.subheadline).foregroundStyle(.secondary)
                         }
                     }.padding(17)
-                }.scrollDismissesKeyboard(.interactively)
+                }
                     .refreshable { await FetchPolicy.refresh { await load(refresh: true) } }
-                    .onChange(of: sending) {
+                    .onChange(of: sending) { _ in
                         if !sending && sendError == nil, let last = replies.last {
                             withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
                         }
@@ -136,11 +135,11 @@ struct ThreadPage: View {
             if issue.locked || project.archived == true {
                 Text("议题已锁定或仓库已归档").font(.caption).padding()
             } else if library.data.account == nil {
-                NavigationLink("连接 GitHub 后发表评论", value: Screen.account).font(.subheadline.bold()).padding()
+                CompatNavigationLink(value: Screen.account) { Text("连接 GitHub 后发表评论") }.font(.subheadline.bold()).padding()
             } else {
                 if let sendError { Text(sendError).foregroundStyle(.red).font(.caption).padding(.horizontal) }
                 HStack {
-                    TextField("公开回复议题…", text: $draft, axis: .vertical).lineLimit(1...5)
+                    TextField("公开回复议题…", text: $draft)
                         .focused($focus).padding(10).background(Color.mist, in: .rect(cornerRadius: 15))
                     Button("发送") {
                         focus = false

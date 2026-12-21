@@ -28,7 +28,7 @@ if [[ -s "$identifier" ]]; then
         /usr/bin/install -m 600 "$GITBOOK_OAUTH_SECRET_FILE" "$destination"
     fi
 fi
-if [[ "$CONFIGURATION" == Release && ! -s "$destination" ]]; then
+if [[ "$CONFIGURATION" == Release && "${CODE_SIGNING_ALLOWED:-YES}" != NO && ! -s "$destination" ]]; then
     echo 'error: Configure GitBook web OAuth for this device build first. See README.md.'
     exit 1
 fi

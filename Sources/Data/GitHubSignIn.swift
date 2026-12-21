@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 @MainActor
 protocol LoginWindow: AnyObject {
@@ -7,19 +7,19 @@ protocol LoginWindow: AnyObject {
     func close()
 }
 
-@Observable @MainActor
-final class GitHubSignIn {
+@MainActor
+final class GitHubSignIn: ObservableObject {
     enum Phase: Equatable {
         case idle, web, exchanging, requesting, code, verifying, retryVerification, connected
     }
 
-    private(set) var phase = Phase.idle
-    private(set) var challenge: GitHubOAuth.Challenge?
-    private(set) var message: String?
-    private(set) var copied = false
-    private(set) var opened = false
-    private(set) var offline = false
-    var inBackground = false
+    @Published private(set) var phase = Phase.idle
+    @Published private(set) var challenge: GitHubOAuth.Challenge?
+    @Published private(set) var message: String?
+    @Published private(set) var copied = false
+    @Published private(set) var opened = false
+    @Published private(set) var offline = false
+    @Published var inBackground = false
 
     private let oauth: GitHubOAuth
     private let window: any LoginWindow

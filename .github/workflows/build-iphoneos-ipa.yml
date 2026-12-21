@@ -1,0 +1,68 @@
+name: Build iOS Release IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure OAuth inputs
+        env:
+          GITBOOK_OAUTH_CLIENT_ID: ${{ secrets.GITBOOK_OAUTH_CLIENT_ID }}
+          GITBOOK_OAUTH_SECRET: ${{ secrets.GITBOOK_OAUTH_SECRET }}
+        run: |
+          set -euo pipefail
+          mkdir -p .work
+          if [[ -n "$GITBOOK_OAUTH_CLIENT_ID" ]]; then
+            printf '%s' "$GITBOOK_OAUTH_CLIENT_ID" > .work/oauth-client-id
+          fi
+          if [[ -n "$GITBOOK_OAUTH_SECRET" ]]; then
+            printf '%s' "$GITBOOK_OAUTH_SECRET" > .work/oauth-secret
+            chmod 600 .work/oauth-secret
+            echo "GITBOOK_OAUTH_SECRET_FILE=$PWD/.work/oauth-secret" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Archive for iPhoneOS
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project GitBook.xcodeproj \
+            -scheme GitBook \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/GitBook.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/Payload"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$RUNNER_TEMP/GitBook.xcarchive/Products/Applications/GitBook.app" "$RUNNER_TEMP/Payload/"
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/Payload" "$RUNNER_TEMP/GitBook-iphoneos.ipa"
+
+      - name: Upload IPA and archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitBook-iphoneos-release
+          path: |
+            ${{ runner.temp }}/GitBook-iphoneos.ipa
+            ${{ runner.temp }}/GitBook.xcarchive
+          if-no-files-found: error

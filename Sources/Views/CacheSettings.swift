@@ -24,12 +24,12 @@ struct CacheSettings: View {
                     Text("最多使用 250 MB，空间不足时优先清理较少使用的缓存。")
                         .font(.footnote).foregroundStyle(.secondary)
                 }.padding(.vertical, 8)
-                LabeledContent {
+                CompatLabeledContent {
                     Text(size(images.bytes))
                 } label: {
                     Label("图片与头像", systemImage: "photo").foregroundStyle(Color.pop)
                 }
-                LabeledContent {
+                CompatLabeledContent {
                     Text(size(api.bytes))
                 } label: {
                     Label("项目与榜单", systemImage: "doc.text").foregroundStyle(.blue)
@@ -39,14 +39,14 @@ struct CacheSettings: View {
                 Text("清理不会退出登录，也不会删除收藏、喜欢、关注、历史和笔记。已打开的页面可继续阅读。")
             }
             Section {
-                LabeledContent("联网请求", value: "\(api.requests)")
-                LabeledContent("读取本地缓存", value: "\(api.hits)")
-                LabeledContent("合并重复请求", value: "\(api.merged)")
-                LabeledContent("内容未变化", value: "\(api.unchanged)")
-                LabeledContent("复用过期缓存", value: "\(api.stale)")
-                LabeledContent("触发限流保护", value: "\(api.throttled)")
-                if let remaining = api.search { LabeledContent("搜索剩余额度", value: "\(remaining)") }
-                if let remaining = api.core { LabeledContent("常规剩余额度", value: "\(remaining)") }
+                CompatLabeledContent("联网请求", value: "\(api.requests)")
+                CompatLabeledContent("读取本地缓存", value: "\(api.hits)")
+                CompatLabeledContent("合并重复请求", value: "\(api.merged)")
+                CompatLabeledContent("内容未变化", value: "\(api.unchanged)")
+                CompatLabeledContent("复用过期缓存", value: "\(api.stale)")
+                CompatLabeledContent("触发限流保护", value: "\(api.throttled)")
+                if let remaining = api.search { CompatLabeledContent("搜索剩余额度", value: "\(remaining)") }
+                if let remaining = api.core { CompatLabeledContent("常规剩余额度", value: "\(remaining)") }
             } header: {
                 Text("本次运行 · 数据请求")
             } footer: {

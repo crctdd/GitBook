@@ -22,7 +22,7 @@ final class GitHubLoginWindow: NSObject, LoginWindow, ASWebAuthenticationPresent
         let id = UUID()
         identifier = id
         anchor = window
-        let session = ASWebAuthenticationSession(url: url, callback: .customScheme("app.starleaf.explore")) {
+        let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "app.starleaf.explore") {
             [weak self] callback, _ in
             Task { @MainActor in
                 guard let self, self.identifier == id else { return }

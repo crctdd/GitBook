@@ -1,13 +1,13 @@
 import Foundation
-import Observation
+import Combine
 
 // Read bounded batches so a large GitHub following list doesn't exhaust Search's request quota on open.
-@Observable @MainActor
-final class FollowingProjects {
-    private(set) var names = [String]()
-    private(set) var items = [Project]()
-    private(set) var loading = false
-    private(set) var error: String?
+@MainActor
+final class FollowingProjects: ObservableObject {
+    @Published private(set) var names = [String]()
+    @Published private(set) var items = [Project]()
+    @Published private(set) var loading = false
+    @Published private(set) var error: String?
     private var cursor = 0
     private var revision = UUID()
     private var retryFrom = 0
@@ -23,6 +23,16 @@ final class FollowingProjects {
         }
     ) {
         self.fetch = fetch
+    }
+
+    func reset() {
+        revision = UUID()
+        names = []
+        items = []
+        loading = false
+        error = nil
+        cursor = 0
+        updated = nil
     }
 
     func reload(_ authors: [String]) async {

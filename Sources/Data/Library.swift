@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 struct LibraryData: Codable {
     var liked: [String] = []
@@ -69,17 +69,17 @@ struct LibraryData: Codable {
     }
 }
 
-@Observable @MainActor
-final class Library {
-    private(set) var data = LibraryData()
-    var failure: String?
-    private(set) var syncingFollowing = false
-    private(set) var followingError: String?
-    private(set) var connectionID = UUID()
+@MainActor
+final class Library: ObservableObject {
+    @Published private(set) var data = LibraryData()
+    @Published var failure: String?
+    @Published private(set) var syncingFollowing = false
+    @Published private(set) var followingError: String?
+    @Published private(set) var connectionID = UUID()
     private let fetchFollowing: @Sendable () async throws -> [Account]
     private let file: URL
     private var readFailed = false
-    private(set) var changesID = UUID()
+    @Published private(set) var changesID = UUID()
     func didChangeStar(_ project: Project) {
         changesID = UUID()
         edit { $0.update(project) }
@@ -89,8 +89,8 @@ final class Library {
         fetchFollowing: @escaping @Sendable () async throws -> [Account] = { try await GitHub.shared.following() }
     ) {
         self.fetchFollowing = fetchFollowing
-        let folder = URL.applicationSupportDirectory
-        self.file = file ?? folder.appending(path: "library.json")
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        self.file = file ?? folder.appendingPathComponent("library.json")
         do {
             try FileManager.default.createDirectory(
                 at: self.file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -156,12 +156,12 @@ final class Library {
     func follow(_ p: Project) { edit { $0.toggle(\.followed, p.author.lowercased(), for: p) } }
 }
 
-@MainActor @Observable
-final class Results {
-    private(set) var items: [Project] = []
-    private(set) var loading = false
-    private(set) var error: String?
-    private(set) var more = false
+@MainActor
+final class Results: ObservableObject {
+    @Published private(set) var items: [Project] = []
+    @Published private(set) var loading = false
+    @Published private(set) var error: String?
+    @Published private(set) var more = false
     private var page = 0
     private var source = ""
     private var order = ""
@@ -171,11 +171,11 @@ final class Results {
     private let fetch: Fetch
 
     private var usesAPI = true
-    private(set) var pending: [Project]?
+    @Published private(set) var pending: [Project]?
     private var lastCheck: Date?
     private let clock: @MainActor () -> Date
     private var guardFirst = false
-    @ObservationIgnored var offset: CGFloat = 0
+    var offset: CGFloat = 0
     convenience init(fetch: @escaping Fetch) { self.init(clock: { Date() }, fetch: fetch) }
     init(clock: @escaping @MainActor () -> Date = { Date() }, fetch: Fetch? = nil) {
         self.clock = clock
@@ -192,7 +192,7 @@ final class Results {
     }
 
     private var retryPage: Int?
-    private(set) var receivedFirstPage = false
+    @Published private(set) var receivedFirstPage = false
 
     func applyPending() {
         guard let pending else { return }

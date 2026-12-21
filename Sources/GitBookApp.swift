@@ -2,35 +2,35 @@ import SwiftUI
 
 @main
 struct GitBookApp: App {
-    @State private var library: Library
+    @StateObject private var library: Library
     init() {
         #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--ui-tests") {
-                let url = URL.temporaryDirectory.appending(path: "ui-tests.json")
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("ui-tests.json")
                 try? FileManager.default.removeItem(at: url)
                 if ProcessInfo.processInfo.arguments.contains("--oauth-window-test")
                     || ProcessInfo.processInfo.arguments.contains("--web-fixture")
                 {
-                    _library = State(initialValue: Library(file: url, fetchFollowing: { [] }))
+                    _library = StateObject(wrappedValue: Library(file: url, fetchFollowing: { [] }))
                 } else if ProcessInfo.processInfo.arguments.contains("--following-fixture") {
                     let library = Library(file: url, fetchFollowing: { [Account(login: "LocalSend")] })
                     library.edit { $0.account = Account(login: "fixture") }
-                    _library = State(initialValue: library)
+                    _library = StateObject(wrappedValue: library)
                 } else if ProcessInfo.processInfo.arguments.contains("--empty-following") {
                     let library = Library(file: url, fetchFollowing: { [] })
                     library.edit { $0.account = Account(login: "fixture") }
-                    _library = State(initialValue: library)
+                    _library = StateObject(wrappedValue: library)
                 } else {
-                    _library = State(initialValue: Library(file: url))
+                    _library = StateObject(wrappedValue: Library(file: url))
                 }
                 return
             }
         #endif
-        _library = State(initialValue: Library())
+        _library = StateObject(wrappedValue: Library())
     }
     var body: some Scene {
         WindowGroup {
-            RootView().environment(library).tint(.pop).environment(\.locale, Locale(identifier: "zh_CN"))
+            RootView().environmentObject(library).tint(.pop).environment(\.locale, Locale(identifier: "zh_CN"))
         }
     }
 }
@@ -79,14 +79,14 @@ enum SectionTab: String, CaseIterable {
 
 struct RootView: View {
     @AppStorage("appearance") private var appearance = 0
-    @Environment(Library.self) private var library
-    @State private var path = NavigationPath()
+    @EnvironmentObject private var library: Library
     @State private var tab = SectionTab.home
     @State private var opened: Set<SectionTab> = [.home]
     @State private var add = false
+    @State private var imported: Project?
     @State private var reset = UUID()
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationView {
             VStack(spacing: 0) {
                 ZStack {
                     ForEach(SectionTab.allCases.filter { opened.contains($0) }, id: \.self) { item in
@@ -97,23 +97,7 @@ struct RootView: View {
                 Divider()
                 bottom
             }
-            .toolbarVisibility(.hidden, for: .navigationBar)
-            .navigationDestination(for: Project.self) { project in ProjectDetail(original: project) }
-            .navigationDestination(for: Screen.self) { screen in
-                switch screen {
-                case .search(let term): SearchPage(initial: term)
-                case .account: AccountPage()
-                case .following: FollowingList()
-                case .channels: Interests()
-                case .preferences: Preferences()
-                default: CollectionList(screen: screen)
-                }
-            }
-            .navigationDestination(for: Creator.self) { AuthorPage(creator: $0) }
-            .navigationDestination(for: RepositoryScreen.self) {
-                RepositoryPage(project: $0.project, initial: $0.mode)
-            }
-            .navigationDestination(for: ThreadScreen.self) { ThreadPage(project: $0.project, issue: $0.issue) }
+
         }
         .overlay(alignment: .bottom) {
             if let notice = CacheNotice.shared.text {
@@ -127,8 +111,19 @@ struct RootView: View {
         .sheet(isPresented: $add) {
             ImportProject { project in
                 add = false
-                path.append(project)
-            }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+                imported = project
+            }
+        }
+        .background {
+            NavigationLink(isActive: Binding(
+                get: { imported != nil },
+                set: { if !$0 { imported = nil } }
+            )) {
+                if let imported { ProjectDetail(original: imported) } else { EmptyView() }
+            } label: {
+                EmptyView()
+            }
+            .hidden()
         }
         .alert(
             "本地资料", isPresented: Binding(get: { library.failure != nil }, set: { if !$0 { library.failure = nil } })
@@ -179,7 +174,7 @@ struct RootView: View {
                 }.buttonStyle(Press()).accessibilityLabel(item.rawValue)
                     .accessibilityAddTraits(item == tab ? .isSelected : [])
             }
-        }.padding(.horizontal, 3).background(Color.paper).sensoryFeedback(.selection, trigger: tab)
+        }.padding(.horizontal, 3).background(Color.paper)
     }
 }
 
@@ -188,11 +183,11 @@ struct PageBar<Title: View>: View {
     var body: some View {
         HStack(spacing: 0) {
             Menu {
-                NavigationLink(value: Screen.channels) { Label("兴趣频道", systemImage: "slider.horizontal.3") }
-                NavigationLink(value: Screen.following) { Label("我的关注", systemImage: "person.2") }
-                NavigationLink(value: Screen.notes) { Label("私密笔记", systemImage: "lock.doc") }
-                NavigationLink(value: Screen.history) { Label("浏览记录", systemImage: "clock") }
-                NavigationLink(value: Screen.preferences) { Label("设置", systemImage: "gearshape") }
+                CompatNavigationLink(value: Screen.channels) { Label("兴趣频道", systemImage: "slider.horizontal.3") }
+                CompatNavigationLink(value: Screen.following) { Label("我的关注", systemImage: "person.2") }
+                CompatNavigationLink(value: Screen.notes) { Label("私密笔记", systemImage: "lock.doc") }
+                CompatNavigationLink(value: Screen.history) { Label("浏览记录", systemImage: "clock") }
+                CompatNavigationLink(value: Screen.preferences) { Label("设置", systemImage: "gearshape") }
             } label: {
                 Image(systemName: "line.3.horizontal").font(.system(size: 21, weight: .semibold)).frame(
                     width: 44, height: 44)
@@ -200,7 +195,7 @@ struct PageBar<Title: View>: View {
             Spacer()
             title()
             Spacer()
-            NavigationLink(value: Screen.search("")) {
+            CompatNavigationLink(value: Screen.search("")) {
                 Image(systemName: "magnifyingglass").font(.system(size: 21, weight: .semibold)).frame(
                     width: 44, height: 44)
             }.accessibilityLabel("搜索")

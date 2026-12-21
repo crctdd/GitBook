@@ -1,14 +1,14 @@
 import SwiftUI
 
 struct SearchPage: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let initial: String
     @State private var input = ""
     @State private var selection = ""
     @State private var sort = "综合"
     @State private var language = "全部语言"
     @FocusState private var focused: Bool
-    @State private var results = Results()
+    @StateObject private var results = Results()
     private var matched: [Project] {
         Story.projects.filter { $0.matches(selection) && (language == "全部语言" || $0.language == language) }
     }
@@ -55,12 +55,12 @@ struct SearchPage: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         if items.isEmpty && !results.loading && results.error == nil {
-                            ContentUnavailableView.search(text: selection)
+                            CompatUnavailableView.search(text: selection)
                         }
                         Waterfall(items: items)
                         Pager(results: results)
                     }
-                }.background(Color.mist).scrollDismissesKeyboard(.immediately)
+                }.background(Color.mist)
             }
         }
         .navigationTitle("搜索").navigationBarTitleDisplayMode(.inline)
@@ -70,7 +70,7 @@ struct SearchPage: View {
             }
         }
         .task(id: selection + sort + language) {
-            try? await Task.sleep(for: .milliseconds(300))
+            try? await Task.sleep(nanoseconds: 300_000_000)
             guard !selection.isEmpty, !Task.isCancelled else { return }
             var query = Project.parse(selection).map { "repo:\($0)" } ?? Story.queries[selection] ?? selection
             if language != "全部语言" { query += " language:\(language)" }
@@ -118,7 +118,7 @@ struct SearchPage: View {
                     }
                 }
             }
-        }.listStyle(.plain).scrollDismissesKeyboard(.immediately)
+        }.listStyle(.plain)
     }
     private func search(_ term: String) {
         guard let key = term.nonempty else { return }
@@ -132,7 +132,7 @@ struct SearchPage: View {
 }
 
 struct ImportProject: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let open: (Project) -> Void
     @State private var input = ""
     @State private var error: String?
@@ -152,7 +152,7 @@ struct ImportProject: View {
             } label: {
                 HStack {
                     if loading { ProgressView().tint(.white) }
-                    Text("收藏并查看").fontWeight(.semibold)
+                    Text("收藏并查看").font(.subheadline.weight(.semibold))
                 }.frame(maxWidth: .infinity).padding(.vertical, 7)
             }.buttonStyle(.borderedProminent).disabled(input.trimmed.isEmpty || loading)
             Spacer()
@@ -184,7 +184,7 @@ struct ImportProject: View {
 }
 
 struct Interests: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {

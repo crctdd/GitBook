@@ -12,14 +12,13 @@ private final class HomeFeeds {
 }
 
 struct Home: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let reset: UUID
     @State private var mode = "发现"
     @State private var topic = "推荐"
-    @State private var feeds = HomeFeeds()
-    @State private var following = FollowingProjects()
+    @StateObject private var following = FollowingProjects()
+    @StateObject private var results = Results()
     private var key: String { mode + "|" + topic + library.connectionID.uuidString }
-    private var results: Results { feeds.page(key) }
     @State private var shuffled: [Project]?
     @State private var showInterests = false
     private var selection: String { key + "|" + library.data.interests.joined(separator: "|") }
@@ -79,7 +78,7 @@ struct Home: View {
                             Waterfall(items: items)
                             Pager(results: results)
                         }.padding(.bottom, 10)
-                    }.scrollIndicators(.hidden)
+                    }
                         .background(Color.mist)
                         .modifier(FeedOffset(feed: feed))
                         .overlay(alignment: .top) {
@@ -95,9 +94,9 @@ struct Home: View {
                             }
                         }
                         .refreshable { await FetchPolicy.refresh { await reload(refresh: true) } }
-                        .onChange(of: reset) { withAnimation { proxy.scrollTo("top", anchor: .top) } }
+                        .onChange(of: reset) { _ in withAnimation { proxy.scrollTo("top", anchor: .top) } }
                         .task(id: selection) {
-                            try? await Task.sleep(for: .milliseconds(300))
+                            try? await Task.sleep(nanoseconds: 300_000_000)
                             guard !Task.isCancelled else { return }
                             await reload()
                         }
@@ -105,16 +104,15 @@ struct Home: View {
                 }
             }
         }
-        .onChange(of: library.connectionID) {
-            following = FollowingProjects()
-            feeds = HomeFeeds()
+        .onChange(of: library.connectionID) { _ in
+            following.reset()
         }
         .sheet(isPresented: $showInterests) {
-            NavigationStack {
+            NavigationView {
                 Interests().toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("完成") { showInterests = false } }
                 }
-            }.presentationDetents([.medium, .large])
+            }
         }
     }
 
@@ -135,7 +133,7 @@ struct Home: View {
                         }.buttonStyle(.plain).accessibilityAddTraits(topic == text ? .isSelected : [])
                     }
                 }.padding(.horizontal, 15)
-            }.scrollIndicators(.hidden)
+            }
             IconButton("plus", "管理频道", size: 18) { showInterests = true }
                 .background(Color.paper)
         }.padding(.top, 1)
@@ -156,26 +154,15 @@ struct Home: View {
 
 private struct FeedOffset: ViewModifier {
     let feed: Results
-    @State private var position = ScrollPosition()
-    @State private var restored = false
     func body(content: Content) -> some View {
-        content.scrollPosition($position)
-            .onAppear {
-                if feed.offset > 0 { position.scrollTo(y: feed.offset) }
-                restored = true
-            }
-            .onScrollGeometryChange(for: CGFloat.self) {
-                max(0, $0.contentOffset.y + $0.contentInsets.top)
-            } action: { _, value in
-                if restored { feed.offset = value }
-            }
+        content
     }
 }
 
 struct Rankings: View {
     @State private var loaded: String?
     @State private var choice = "总榜"
-    @State private var results = Results()
+    @StateObject private var results = Results()
     @State private var trends: [Trend] = []
     @State private var recentBoards: [Int: [Trend]] = [:]
     @State private var offline = false
@@ -207,10 +194,10 @@ struct Rankings: View {
                         ForEach(trends) { row in
                             let repo =
                                 known[row.id] ?? Story.lookup[row.id]?.project ?? Project(full_name: row.repo_name)
-                            NavigationLink(value: repo) {
+                            CompatNavigationLink(value: repo) {
                                 HStack(spacing: 11) {
                                     let rank = (trends.firstIndex { $0.id == row.id } ?? 0) + 1
-                                    Text("\(rank)").font(.system(.headline, design: .rounded, weight: .bold).italic())
+                                    Text("\(rank)").font(.headline.italic())
                                         .foregroundStyle(rank < 4 ? Color.pop : .secondary).frame(width: 26)
                                     Avatar(project: repo, size: 38)
                                     VStack(alignment: .leading, spacing: 5) {
@@ -221,7 +208,7 @@ struct Rankings: View {
                                     HStack(spacing: 3) {
                                         Image(systemName: "star.fill").font(.caption2)
                                         Text("+\(row.growth)").font(
-                                            .system(.subheadline, design: .rounded, weight: .bold))
+                                            .subheadline.bold())
                                     }.foregroundStyle(Color.pop)
                                 }.padding(.horizontal, 15).padding(.vertical, 14).contentShape(.rect)
                             }.buttonStyle(.plain)
@@ -239,7 +226,7 @@ struct Rankings: View {
             }.background(days == nil ? Color.mist : .paper).id(choice)
                 .refreshable { await FetchPolicy.refresh { await load() } }.task(id: choice) {
                     if let days { trends = recentBoards[days] ?? Trend.snapshot(days) }
-                    try? await Task.sleep(for: .milliseconds(300))
+                    try? await Task.sleep(nanoseconds: 300_000_000)
                     if !Task.isCancelled, loaded != choice { await load() }
                 }
         }

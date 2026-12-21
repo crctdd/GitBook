@@ -1,5 +1,6 @@
 import ImageIO
 import SwiftUI
+import UIKit
 
 extension Color {
     static let pop = Color(red: 1, green: 0.145, blue: 0.28)
@@ -128,13 +129,13 @@ struct ErrorLine: View {
     var body: some View {
         VStack(spacing: 8) {
             Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button("重试", action: retry).fontWeight(.semibold).tint(.pop)
+            Button("重试", action: retry).font(.subheadline.weight(.semibold)).tint(.pop)
         }.font(.subheadline).padding().frame(maxWidth: .infinity)
     }
 }
 
 struct Pager: View {
-    let results: Results
+    @ObservedObject var results: Results
     var body: some View {
         VStack(spacing: 0) {
             if let error = results.error {
@@ -148,8 +149,8 @@ struct Pager: View {
                 Text("已经到底了").font(.footnote).foregroundStyle(.secondary)
             }
         }.frame(maxWidth: .infinity, minHeight: 58)
-            .onScrollVisibilityChange(threshold: 0.1) { visible in
-                guard visible, !results.loading, results.more, results.error == nil else { return }
+            .onAppear {
+                guard !results.loading, results.more, results.error == nil else { return }
                 Task { await results.next() }
             }
     }
@@ -325,12 +326,12 @@ struct Cover: View {
 }
 
 struct ProjectCard: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let project: Project
     private var liked: Bool { library.data.liked.contains(project.id) }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            NavigationLink(value: project) {
+            CompatNavigationLink(value: project) {
                 VStack(alignment: .leading, spacing: 0) {
                     Cover(project: project)
                         .overlay(alignment: .topTrailing) {
@@ -342,13 +343,13 @@ struct ProjectCard: View {
                                     .background(.black.opacity(0.46), in: .capsule).padding(7)
                             }
                         }
-                    Text(project.title).font(.system(.subheadline, weight: .semibold)).lineSpacing(3)
+                    Text(project.title).font(.subheadline.weight(.semibold)).lineSpacing(3)
                         .multilineTextAlignment(.leading).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 10).padding(.top, 8)
                 }.contentShape(.rect)
             }.buttonStyle(Press()).accessibilityLabel(project.title).accessibilityIdentifier("repo-" + project.id)
             HStack(spacing: 4) {
-                NavigationLink(value: Creator(project: project)) {
+                CompatNavigationLink(value: Creator(project: project)) {
                     HStack(spacing: 5) {
                         Avatar(project: project, size: 19)
                         Text(project.author).font(.caption).lineLimit(1).foregroundStyle(.secondary)
@@ -361,7 +362,7 @@ struct ProjectCard: View {
                         .foregroundStyle(liked ? Color.pop : Color.secondary).frame(width: 34, height: 39)
                         .contentShape(.rect)
                 }.buttonStyle(.plain).accessibilityLabel(liked ? "取消喜欢" : "喜欢")
-                    .sensoryFeedback(.selection, trigger: liked)
+
             }.padding(.leading, 10).padding(.trailing, 3).padding(.bottom, 1)
         }
         .background(Color.paper).clipShape(.rect(cornerRadius: 10))
@@ -369,7 +370,7 @@ struct ProjectCard: View {
             Button(library.data.saved.contains(project.id) ? "移出收藏" : "收藏项目", systemImage: "bookmark") {
                 library.save(project)
             }
-            ShareLink(item: project.web)
+            ShareButton(item: project.web) { Label("分享项目", systemImage: "square.and.arrow.up") }
         }
     }
 }
@@ -412,5 +413,147 @@ struct Waterfall: View {
         VStack(spacing: 7) {
             ForEach(group) { ProjectCard(project: $0) }
         }.frame(maxWidth: .infinity)
+    }
+}
+import SwiftUI
+import Translation
+
+struct CompatUnavailableView: View {
+    private let content: AnyView
+    private let description: AnyView?
+    private let actions: AnyView?
+
+    init(_ title: String, systemImage: String, description: Text? = nil) {
+        content = AnyView(Label(title, systemImage: systemImage).font(.headline))
+        self.description = description.map { AnyView($0.font(.subheadline).foregroundColor(.secondary)) }
+        actions = nil
+    }
+
+    init<Content: View, Description: View, Actions: View>(
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder description: () -> Description,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.content = AnyView(content())
+        self.description = AnyView(description())
+        self.actions = AnyView(actions())
+    }
+
+    static func search(text: String) -> CompatUnavailableView {
+        CompatUnavailableView("没有匹配结果", systemImage: "magnifyingglass", description: text.isEmpty ? nil : Text(text))
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            content
+            description
+            actions
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(24)
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func systemTranslation(isPresented: Binding<Bool>, text: String) -> some View {
+        if #available(iOS 18.0, *) {
+            translationPresentation(isPresented: isPresented, text: text)
+        } else {
+            self
+        }
+    }
+}
+
+struct CompatLabeledContent: View {
+    private let label: AnyView
+    private let content: AnyView
+
+    init(_ title: String, value: String) {
+        label = AnyView(Text(title))
+        content = AnyView(Text(value))
+    }
+
+    init<Label: View, Content: View>(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
+        self.content = AnyView(content())
+        self.label = AnyView(label())
+    }
+
+    var body: some View {
+        HStack {
+            label
+            Spacer()
+            content
+        }
+    }
+}
+
+struct CompatNavigationLink<Label: View>: View {
+    let value: AnyHashable
+    let label: Label
+
+    init<Value: Hashable>(value: Value, @ViewBuilder label: () -> Label) {
+        self.value = AnyHashable(value)
+        self.label = label()
+    }
+
+    var body: some View {
+        NavigationLink(destination: RouteDestination(value: value)) { label }
+    }
+}
+
+struct ShareButton<Label: View>: View {
+    let item: URL
+    let label: Label
+    @State private var showingShare = false
+
+    init(item: URL, @ViewBuilder label: () -> Label) {
+        self.item = item
+        self.label = label()
+    }
+
+    var body: some View {
+        Button { showingShare = true } label: { label }
+            .sheet(isPresented: $showingShare) {
+                ActivityView(items: [item])
+            }
+    }
+}
+
+struct ActivityView: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+private struct RouteDestination: View {
+    let value: AnyHashable
+
+    var body: some View {
+        if let project = value.base as? Project {
+            ProjectDetail(original: project)
+        } else if let creator = value.base as? Creator {
+            AuthorPage(creator: creator)
+        } else if let repository = value.base as? RepositoryScreen {
+            RepositoryPage(project: repository.project, initial: repository.mode)
+        } else if let thread = value.base as? ThreadScreen {
+            ThreadPage(project: thread.project, issue: thread.issue)
+        } else if let screen = value.base as? Screen {
+            switch screen {
+            case .search(let term): SearchPage(initial: term)
+            case .account: AccountPage()
+            case .following: FollowingList()
+            case .channels: Interests()
+            case .preferences: Preferences()
+            default: CollectionList(screen: screen)
+            }
+        } else {
+            EmptyView()
+        }
     }
 }

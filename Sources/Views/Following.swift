@@ -24,7 +24,7 @@ private struct ConnectFollowing: View {
             Text("连接 GitHub 后，在这里查看你关注的作者和他们最近更新的公开项目。")
                 .font(.subheadline).foregroundStyle(.secondary).lineSpacing(4)
                 .multilineTextAlignment(.center).frame(maxWidth: 276)
-            NavigationLink(value: Screen.account) {
+            CompatNavigationLink(value: Screen.account) {
                 Text("去授权登录").font(.headline).padding(.horizontal, 24).padding(.vertical, 5)
             }.buttonStyle(.borderedProminent).buttonBorderShape(.capsule).padding(.top, 10)
         }.frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.top, 90)
@@ -32,10 +32,10 @@ private struct ConnectFollowing: View {
 }
 
 private struct SyncStatus: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     var body: some View {
         if library.data.account == nil {
-            NavigationLink(value: Screen.account) {
+            CompatNavigationLink(value: Screen.account) {
                 HStack {
                     Label("同步 GitHub 关注", systemImage: "person.2")
                     Spacer()
@@ -48,7 +48,7 @@ private struct SyncStatus: View {
                 Text(failure).multilineTextAlignment(.center).foregroundStyle(.secondary)
                 HStack(spacing: 24) {
                     Button("重新同步") { Task { await library.syncFollowing() } }
-                    NavigationLink("重新授权", value: Screen.account)
+                    CompatNavigationLink(value: Screen.account) { Text("重新授权") }
                 }.buttonStyle(.borderless)
             }.font(.subheadline).frame(maxWidth: .infinity).padding().background(Color.paper)
         } else if library.syncingFollowing || library.data.githubFollowing == nil {
@@ -62,7 +62,7 @@ private struct SyncStatus: View {
 }
 
 struct FollowingList: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     private var data: LibraryData { library.data }
     @State private var search = ""
     var body: some View {
@@ -78,7 +78,7 @@ struct FollowingList: View {
                     SyncStatus()
                     if authors.isEmpty {
                         if data.githubFollowing != nil, !library.syncingFollowing, library.followingError == nil {
-                            ContentUnavailableView(
+                            CompatUnavailableView(
                                 "还没有关注的作者", systemImage: "person.2",
                                 description: Text("在 GitHub 关注作者，或在项目详情添加本机关注。"))
                         } else {
@@ -88,7 +88,7 @@ struct FollowingList: View {
                         List(matches) { author in
                             let local = data.followed.contains(author.id)
                             let remote = data.followsOnGitHub(author.login)
-                            NavigationLink(value: Creator(author: author)) {
+                            CompatNavigationLink(value: Creator(author: author)) {
                                 HStack(spacing: 12) {
                                     AuthorAvatar(author: author, size: 42)
                                     Text(author.login).font(.headline).lineLimit(1)
@@ -105,7 +105,7 @@ struct FollowingList: View {
                             }
                         }.listStyle(.plain)
                             .searchable(text: $search, prompt: "搜索关注的作者")
-                            .overlay { if matches.isEmpty { ContentUnavailableView.search(text: search) } }
+                            .overlay { if matches.isEmpty { CompatUnavailableView.search(text: search) } }
                             .refreshable { await library.syncFollowing() }
                     }
                 }
@@ -115,10 +115,10 @@ struct FollowingList: View {
 }
 
 struct FollowingTimeline: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     let reset: UUID
     let discover: () -> Void
-    let feed: FollowingProjects
+    @ObservedObject var feed: FollowingProjects
     private var data: LibraryData { library.data }
     private var names: [String] { data.following.map(\.id) }
     private var projects: [Project] {
@@ -148,22 +148,18 @@ struct FollowingTimeline: View {
                                 } else if feed.hasMore {
                                     Button("查看更多作者的项目") { Task { await feed.next() } }.font(.subheadline).padding()
                                 } else if feed.hasLoaded && projects.isEmpty {
-                                    ContentUnavailableView(
+                                    CompatUnavailableView(
                                         "暂无公开项目", systemImage: "folder",
                                         description: Text("点上方头像查看作者主页。"))
                                 } else if feed.hasLoaded {
                                     Text("已看完本次推荐").foregroundStyle(.secondary).font(.footnote)
                                 }
                             }.frame(maxWidth: .infinity, minHeight: 58)
-                                .onScrollVisibilityChange(threshold: 0.1) { visible in
-                                    guard visible, feed.hasMore, feed.hasLoaded, !feed.loading, feed.error == nil
-                                    else { return }
-                                    Task { await feed.next() }
-                                }
+
                         } else if data.githubFollowing != nil, !library.syncingFollowing,
                             library.followingError == nil
                         {
-                            ContentUnavailableView {
+                            CompatUnavailableView {
                                 Label("还没有关注的作者", systemImage: "person.2")
                             } description: {
                                 Text("在 GitHub 关注作者，或在项目详情添加本机关注。")
@@ -173,8 +169,8 @@ struct FollowingTimeline: View {
                         }
                     }
                 }
-            }.background(Color.mist).scrollIndicators(.hidden)
-                .onChange(of: reset) { withAnimation { proxy.scrollTo("followingTop", anchor: .top) } }
+            }.background(Color.mist)
+                .onChange(of: reset) { _ in withAnimation { proxy.scrollTo("followingTop", anchor: .top) } }
                 .task(id: names) {
                     if feed.names != names || !feed.hasLoaded || feed.expired { await feed.reload(names) }
                 }
@@ -190,7 +186,7 @@ struct FollowingTimeline: View {
 
     private var authorStrip: some View {
         VStack(spacing: 10) {
-            NavigationLink(value: Screen.following) {
+            CompatNavigationLink(value: Screen.following) {
                 HStack {
                     Text("关注的作者").font(.subheadline.weight(.semibold))
                     Spacer()
@@ -201,7 +197,7 @@ struct FollowingTimeline: View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 12) {
                     ForEach(data.following) { author in
-                        NavigationLink(value: Creator(author: author)) {
+                        CompatNavigationLink(value: Creator(author: author)) {
                             VStack(spacing: 5) {
                                 AuthorAvatar(author: author, size: 46)
                                 Text(author.login).font(.caption2).lineLimit(1).truncationMode(.tail)
@@ -209,7 +205,7 @@ struct FollowingTimeline: View {
                         }.buttonStyle(.plain)
                     }
                 }.padding(.horizontal, 10)
-            }.scrollIndicators(.hidden)
+            }
         }.padding(.vertical, 12).background(Color.paper)
     }
 }

@@ -131,7 +131,7 @@ struct GitHubOAuth: Sendable {
         }
         return bytes
     }
-    var wait: @Sendable (Int) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
+    var wait: @Sendable (Int) async throws -> Void = { try await Task.sleep(nanoseconds: UInt64($0) * 1_000_000_000) }
 
     private static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral

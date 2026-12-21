@@ -3,7 +3,7 @@ import Translation
 
 struct ProjectDetail: View {
     let original: Project
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
     @State private var fresh: Project?
     @State private var failure: String?
@@ -66,9 +66,9 @@ struct ProjectDetail: View {
                     }
                     share
                 }.padding(.leading, 15).padding(.trailing, 7).padding(.vertical, 6)
-                    .sensoryFeedback(.selection, trigger: saved).sensoryFeedback(.selection, trigger: liked)
+
             }
-        }.toolbarVisibility(.hidden, for: .navigationBar)
+        }
             .task {
                 if fresh == nil {
                     library.edit { $0.visit(repo) }
@@ -77,13 +77,13 @@ struct ProjectDetail: View {
             }
             .task(id: library.data.account?.login) { await loadStar() }
             .sheet(isPresented: $writing) { NoteEditor(project: repo) }
-            .translationPresentation(isPresented: $translate, text: summary)
+            .systemTranslation(isPresented: $translate, text: summary)
     }
 
     private var top: some View {
         HStack(spacing: 4) {
             IconButton("chevron.left", "返回", size: 19) { dismiss() }
-            NavigationLink(value: Creator(project: repo)) {
+            CompatNavigationLink(value: Creator(project: repo)) {
                 HStack(spacing: 8) {
                     Avatar(project: repo, size: 30)
                     Text(repo.name).font(.system(size: 16, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
@@ -95,7 +95,7 @@ struct ProjectDetail: View {
         }.padding(.trailing, 5).padding(.vertical, 3)
     }
     private var share: some View {
-        ShareLink(item: repo.web, subject: Text(repo.name)) {
+        ShareButton(item: repo.web) {
             Image(systemName: "square.and.arrow.up").font(.system(size: 20, weight: .medium))
                 .frame(width: 44, height: 44)
         }.foregroundStyle(Color.primary).accessibilityLabel("分享项目")
@@ -111,7 +111,7 @@ struct ProjectDetail: View {
         if !repo.tags.isEmpty {
             TagWrap {
                 ForEach(repo.tags, id: \.self) { tag in
-                    NavigationLink(value: Screen.search(tag)) {
+                    CompatNavigationLink(value: Screen.search(tag)) {
                         Text("#" + tag).font(.subheadline.weight(.medium)).foregroundStyle(Color.blue)
                             .lineLimit(1)
                     }
@@ -129,7 +129,7 @@ struct ProjectDetail: View {
         VStack(alignment: .leading, spacing: 7) {
             Group {
                 if library.data.account == nil {
-                    NavigationLink(value: Screen.account) { starLabel }
+                    CompatNavigationLink(value: Screen.account) { starLabel }
                 } else {
                     Button {
                         if starring == nil { Task { await loadStar() } } else { confirmStar = true }
@@ -160,10 +160,10 @@ struct ProjectDetail: View {
     }
     private var actions: some View {
         VStack(alignment: .leading, spacing: 0) {
-            NavigationLink(value: RepositoryScreen(project: repo, mode: "源码")) {
+            CompatNavigationLink(value: RepositoryScreen(project: repo, mode: "源码")) {
                 action("chevron.left.forwardslash.chevron.right", "浏览源码与动态")
             }.buttonStyle(.plain)
-            NavigationLink(value: RepositoryScreen(project: repo, mode: "README")) {
+            CompatNavigationLink(value: RepositoryScreen(project: repo, mode: "README")) {
                 action("book", "阅读 README")
             }.buttonStyle(.plain)
             Link(destination: repo.web) { action("arrow.up.right.square", "查看 GitHub 仓库") }.tint(.blue)
@@ -242,34 +242,13 @@ struct ProjectDetail: View {
     }
 }
 
-struct TagWrap: Layout {
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        layout(width: proposal.width ?? 350, subviews: subviews, origin: nil)
-    }
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        _ = layout(width: bounds.width, subviews: subviews, origin: bounds.origin)
-    }
-    private func layout(width: CGFloat, subviews: Subviews, origin: CGPoint?) -> CGSize {
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var line: CGFloat = 0
-        for item in subviews {
-            let size = item.sizeThatFits(.init(width: width, height: nil))
-            if x > 0 && x + size.width > width {
-                x = 0
-                y += line + 10
-                line = 0
-            }
-            if let origin { item.place(at: .init(x: origin.x + x, y: origin.y + y), proposal: .init(size)) }
-            x += size.width + 10
-            line = max(line, size.height)
-        }
-        return .init(width: width, height: y + line)
-    }
+struct TagWrap<Content: View>: View {
+    private let content: Content
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    var body: some View { HStack(spacing: 8) { content } }
 }
-
 struct NoteEditor: View {
-    @Environment(Library.self) private var library
+    @EnvironmentObject private var library: Library
     @Environment(\.dismiss) private var dismiss
     let project: Project
     @State private var draft = ""
@@ -278,7 +257,7 @@ struct NoteEditor: View {
     @FocusState private var focused: Bool
     private var old: String? { library.data.notes[project.id] }
     var body: some View {
-        NavigationStack {
+        NavigationView {
             VStack(alignment: .leading, spacing: 12) {
                 Label("仅保存在本机 · \(project.name)", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary)
                 TextEditor(text: $draft).focused($focused).privacySensitive().accessibilityLabel("笔记内容")
