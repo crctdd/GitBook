@@ -16,12 +16,6 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate
-
       - name: Test menu and login on simulator
         run: |
           set -euo pipefail
