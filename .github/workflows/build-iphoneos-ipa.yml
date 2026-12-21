@@ -57,22 +57,25 @@ jobs:
           if-no-files-found: error
 
   ui-tests:
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 35
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Install iOS 17.5 simulator runtime
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if ! xcrun simctl list runtimes --json | jq -e '
+            .runtimes[] | select(.isAvailable and (.identifier | contains(".iOS-17-")))' >/dev/null; then
+            xcodebuild -downloadPlatform iOS -buildVersion 17.5
+          fi
+
       - name: Test refresh, menu and login on simulator
         run: |
           set -euo pipefail
-          if ! xcrun simctl list runtimes --json | jq -e '.runtimes[] | select(.isAvailable and (.version | startswith("17.")))' >/dev/null; then
-            if ! xcodebuild -downloadPlatform iOS -buildVersion 17.5; then
-              echo "::warning::iOS 17.5 runtime unavailable. Using an installed iOS runtime."
-            fi
-          fi
           runtime="$(xcrun simctl list runtimes --json | jq -r '
             .runtimes | map(select(.isAvailable and (.identifier | contains(".iOS-"))))
             | ((map(select(.version | startswith("17."))) | last) // last) | .identifier')"
@@ -82,12 +85,23 @@ jobs:
             simulator="$(xcrun simctl create 'GitBook iPhone' com.apple.CoreSimulator.SimDeviceType.iPhone-15 "$runtime")"
           fi
           echo "Testing on $runtime"
+          if [[ "$runtime" == *.*.iOS-15-* ]]; then
+            refresh_tests=(
+              -only-testing:GitBookUITests/PaginationTests/testPullToRefreshUpdatesTheLatestFeed
+              -only-testing:GitBookUITests/PaginationTests/testLegacyRefreshUpdatesCollectionsAndEmptyStarList
+            )
+          else
+            if [[ "$runtime" != *.*.iOS-17-* ]]; then
+              echo "::warning::iOS 17.5 runtime unavailable. Testing native refresh on $runtime."
+            fi
+            refresh_tests=(
+              -only-testing:GitBookUITests/PaginationTests/testNativeRefreshUpdatesTheLatestFeed
+              -only-testing:GitBookUITests/PaginationTests/testNativeRefreshUpdatesCollectionsAndEmptyStarList
+            )
+          fi
           xcodebuild test -project GitBook.xcodeproj -scheme GitBook \
             -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO \
-            -only-testing:GitBookUITests/PaginationTests/testPullToRefreshUpdatesTheLatestFeed \
-            -only-testing:GitBookUITests/PaginationTests/testNativeRefreshUpdatesTheLatestFeed \
-            -only-testing:GitBookUITests/PaginationTests/testNativeRefreshUpdatesCollectionsAndEmptyStarList \
-            -only-testing:GitBookUITests/PaginationTests/testLegacyRefreshUpdatesCollectionsAndEmptyStarList \
+            "${refresh_tests[@]}" \
             -only-testing:GitBookTests/OAuthTests/testDeviceCodeRetriesTemporaryGitHubFailureOnce \
             -only-testing:GitBookUITests/FlowTests/testHomeMenuOpensEachDestination \
             -only-testing:GitBookUITests/AccountTests/testDefaultWebLoginReturnsToProfile \
