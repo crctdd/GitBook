@@ -15,17 +15,12 @@ struct RefreshableScrollView<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        if #available(iOS 16.4, *), !usesRefreshControlForTesting {
+        if #available(iOS 18, *), !usesRefreshControlForTesting, !usesOverscrollForTesting {
             ScrollView(axes, content: content)
                 .scrollBounceBehavior(.always, axes: .vertical)
                 .refreshable(action: action)
         } else if #available(iOS 16, *), !usesRefreshControlForTesting {
-            GeometryReader { viewport in
-                ScrollView(axes) {
-                    VStack(spacing: 0, content: content)
-                        .frame(minHeight: viewport.size.height + 1, alignment: .top)
-                }.refreshable(action: action)
-            }
+            OverscrollRefreshView(axes: axes, action: action, content: content)
         } else {
             ScrollView(axes) {
                 content().background {
@@ -41,6 +36,78 @@ struct RefreshableScrollView<Content: View>: View {
         #else
             false
         #endif
+    }
+
+    private var usesOverscrollForTesting: Bool {
+        #if DEBUG
+            ProcessInfo.processInfo.arguments.contains("--test-scroll-overscroll-refresh")
+        #else
+            false
+        #endif
+    }
+}
+
+/// On iOS 16–17, use the scroll position to start the refresh after the pull returns to the top.
+private struct OverscrollRefreshView<Content: View>: View {
+    let axes: Axis.Set
+    let action: @MainActor @Sendable () async -> Void
+    @ViewBuilder var content: () -> Content
+    @Namespace private var viewport
+    @State private var armed = false
+    @State private var refreshing = false
+
+    var body: some View {
+        GeometryReader { geometry in
+            ScrollView(axes) {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: 0).background {
+                        GeometryReader { marker in
+                            Color.clear.onChange(of: position(marker.frame(in: .named(viewport)).minY)) { position in
+                                switch position {
+                                case .pulled:
+                                    if !refreshing { armed = true }
+                                case .returning:
+                                    break
+                                case .resting:
+                                    if armed { refreshing = true }
+                                    armed = false
+                                }
+                            }
+                        }
+                    }
+                    // Put the system spinner above the cards without covering interactive content.
+                    ProgressView()
+                        .accessibilityLabel("正在刷新")
+                        .frame(height: refreshing ? 36 : 0)
+                        .clipped()
+                        .opacity(refreshing ? 1 : 0)
+                        .animation(.easeInOut(duration: 0.2), value: refreshing)
+                        .accessibilityHidden(!refreshing)
+                        .allowsHitTesting(false)
+                    content()
+                }
+                .frame(minHeight: geometry.size.height + 1, alignment: .top)
+            }
+            .coordinateSpace(name: viewport)
+            .accessibilityAction(named: Text("刷新")) { refreshing = true }
+            .task(id: refreshing) {
+                guard refreshing else { return }
+                await action()
+                if !Task.isCancelled { refreshing = false }
+            }
+            .onDisappear {
+                refreshing = false
+                armed = false
+            }
+        }
+    }
+
+    private enum PullPosition { case pulled, returning, resting }
+
+    private func position(_ offset: CGFloat) -> PullPosition {
+        if offset >= 52 { return .pulled }
+        if offset <= 4 { return .resting }
+        return .returning
     }
 }
 

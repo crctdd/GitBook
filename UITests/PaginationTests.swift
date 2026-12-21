@@ -6,8 +6,12 @@ final class PaginationTests: XCTestCase {
         verifyPullToRefresh(using: "--test-scroll-refresh-control")
     }
 
-    func testNativeRefreshUpdatesTheLatestFeed() {
+    func testCurrentOSRefreshUpdatesTheLatestFeed() {
         verifyPullToRefresh()
+    }
+
+    func testOverscrollRefreshUpdatesTheLatestFeed() {
+        verifyPullToRefresh(using: "--test-scroll-overscroll-refresh")
     }
 
     private func verifyPullToRefresh(using implementation: String? = nil) {
@@ -30,8 +34,12 @@ final class PaginationTests: XCTestCase {
         XCTAssertFalse(first.exists)
     }
 
-    func testNativeRefreshUpdatesCollectionsAndEmptyStarList() {
+    func testCurrentOSRefreshUpdatesCollectionsAndEmptyStarList() {
         verifyCollectionsRefresh()
+    }
+
+    func testOverscrollRefreshUpdatesCollectionsAndEmptyStarList() {
+        verifyCollectionsRefresh(using: "--test-scroll-overscroll-refresh")
     }
 
     func testLegacyRefreshUpdatesCollectionsAndEmptyStarList() {

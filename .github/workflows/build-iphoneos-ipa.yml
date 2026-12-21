@@ -91,13 +91,17 @@ jobs:
               -only-testing:GitBookUITests/PaginationTests/testLegacyRefreshUpdatesCollectionsAndEmptyStarList
             )
           else
-            if [[ "$runtime" != *.*.iOS-17-* ]]; then
-              echo "::warning::iOS 17.5 runtime unavailable. Testing native refresh on $runtime."
-            fi
             refresh_tests=(
-              -only-testing:GitBookUITests/PaginationTests/testNativeRefreshUpdatesTheLatestFeed
-              -only-testing:GitBookUITests/PaginationTests/testNativeRefreshUpdatesCollectionsAndEmptyStarList
+              -only-testing:GitBookUITests/PaginationTests/testCurrentOSRefreshUpdatesTheLatestFeed
+              -only-testing:GitBookUITests/PaginationTests/testCurrentOSRefreshUpdatesCollectionsAndEmptyStarList
             )
+            if [[ "$runtime" != *.*.iOS-17-* ]]; then
+              echo "::warning::iOS 17.5 runtime unavailable. Also testing its refresh implementation on $runtime."
+              refresh_tests+=(
+                -only-testing:GitBookUITests/PaginationTests/testOverscrollRefreshUpdatesTheLatestFeed
+                -only-testing:GitBookUITests/PaginationTests/testOverscrollRefreshUpdatesCollectionsAndEmptyStarList
+              )
+            fi
           fi
           xcodebuild test -project GitBook.xcodeproj -scheme GitBook \
             -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO \
