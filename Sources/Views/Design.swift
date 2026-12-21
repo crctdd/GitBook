@@ -47,6 +47,7 @@ private struct ScrollRefreshControl: UIViewRepresentable {
         private let refreshControl = UIRefreshControl()
         private weak var scrollView: UIScrollView?
         private var refresh: Task<Void, Never>?
+        private var pendingRelease = false
         private var previousBounce = false
 
         override func didMoveToWindow() {
@@ -71,14 +72,37 @@ private struct ScrollRefreshControl: UIViewRepresentable {
             scrollView = scroll
             previousBounce = scroll.alwaysBounceVertical
             scroll.alwaysBounceVertical = true
+            scroll.panGestureRecognizer.addTarget(self, action: #selector(scrollPanChanged(_:)))
             refreshControl.addTarget(self, action: #selector(valueChanged), for: .valueChanged)
             scroll.refreshControl = refreshControl
         }
 
         @objc private func valueChanged() {
+            guard refresh == nil, let scrollView else { return }
+            switch scrollView.panGestureRecognizer.state {
+            case .began, .changed:
+                pendingRelease = true
+            default:
+                startRefresh()
+            }
+        }
+
+        @objc private func scrollPanChanged(_ recognizer: UIPanGestureRecognizer) {
+            guard pendingRelease else { return }
+            switch recognizer.state {
+            case .ended, .cancelled, .failed:
+                pendingRelease = false
+                startRefresh()
+            default:
+                break
+            }
+        }
+
+        private func startRefresh() {
             guard refresh == nil, let action else { return }
             refresh = Task {
                 await action()
+                await Task.yield()
                 guard !Task.isCancelled else { return }
                 refreshControl.endRefreshing()
                 refresh = nil
@@ -88,8 +112,10 @@ private struct ScrollRefreshControl: UIViewRepresentable {
         func detach() {
             refresh?.cancel()
             refresh = nil
+            pendingRelease = false
             refreshControl.endRefreshing()
             refreshControl.removeTarget(self, action: #selector(valueChanged), for: .valueChanged)
+            scrollView?.panGestureRecognizer.removeTarget(self, action: #selector(scrollPanChanged(_:)))
             if let scrollView, scrollView.refreshControl === refreshControl {
                 scrollView.refreshControl = nil
                 scrollView.alwaysBounceVertical = previousBounce

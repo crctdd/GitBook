@@ -278,7 +278,8 @@ final class Results: ObservableObject {
                     return
                 }
                 pending = nil
-                items = result.distinct()
+                let refreshed = result.distinct()
+                if items != refreshed { items = refreshed }
             } else {
                 var seen = Set(items.map(\.id))
                 let additions = result.filter { seen.insert($0.id).inserted }

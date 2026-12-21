@@ -141,7 +141,9 @@ struct Home: View {
     }
 
     private func reload(refresh: Bool = false) async {
-        shuffled = refresh ? library.data.suggestions(topic).shuffled() : nil
+        if #available(iOS 16, *) {
+            shuffled = refresh ? library.data.suggestions(topic).shuffled() : nil
+        }
         let filter = Story.queries[topic].map { $0 + " " } ?? ""
         let isLatest = mode == "最新"
         let recent = Date.now.addingTimeInterval(-30 * 86400).ISO8601Format().prefix(10)
