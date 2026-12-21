@@ -130,7 +130,13 @@ struct FollowingTimeline: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
+            RefreshableScrollView {
+                let previous = names
+                await library.syncFollowing()
+                if names == previous, library.followingError == nil {
+                    await FetchPolicy.refresh { await feed.reload(names) }
+                }
+            } content: {
                 VStack(spacing: 0) {
                     Color.clear.frame(height: 0).id("followingTop")
                     if names.isEmpty && data.account == nil {
@@ -173,13 +179,6 @@ struct FollowingTimeline: View {
                 .onChange(of: reset) { _ in withAnimation { proxy.scrollTo("followingTop", anchor: .top) } }
                 .task(id: names) {
                     if feed.names != names || !feed.hasLoaded || feed.expired { await feed.reload(names) }
-                }
-                .refreshable {
-                    let previous = names
-                    await library.syncFollowing()
-                    if names == previous, library.followingError == nil {
-                        await FetchPolicy.refresh { await feed.reload(names) }
-                    }
                 }
         }
     }

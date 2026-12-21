@@ -87,7 +87,9 @@ struct ThreadPage: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
-                ScrollView {
+                RefreshableScrollView {
+                    await FetchPolicy.refresh { await load(refresh: true) }
+                } content: {
                     LazyVStack(alignment: .leading, spacing: 16) {
                         Text(issue.title).font(.title3.bold())
                         if let owner = issue.user {
@@ -124,7 +126,6 @@ struct ThreadPage: View {
                         }
                     }.padding(17)
                 }
-                    .refreshable { await FetchPolicy.refresh { await load(refresh: true) } }
                     .onChange(of: sending) { _ in
                         if !sending && sendError == nil, let last = replies.last {
                             withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }

@@ -22,7 +22,9 @@ struct SavedPage: View {
         VStack(spacing: 0) {
             PageBar { Text("收藏夹").font(.headline) }
             Segment(options: ["收藏", "喜欢", "GitHub Star"], selected: $segment)
-            ScrollView {
+            RefreshableScrollView {
+                await FetchPolicy.refresh { await refresh() }
+            } content: {
                 if segment == "GitHub Star" && data.account == nil {
                     CompatUnavailableView {
                         Label("同步你的 Star", systemImage: "star")
@@ -51,7 +53,6 @@ struct SavedPage: View {
                     }
                 }
             }.background(Color.mist).id(segment)
-                .refreshable { await FetchPolicy.refresh { await refresh() } }
                 .task(id: segment + library.changesID.uuidString) { await refresh() }
         }
     }

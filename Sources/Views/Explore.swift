@@ -65,7 +65,9 @@ struct Home: View {
                 channels
                 ScrollViewReader { proxy in
                     let feed = results
-                    ScrollView {
+                    RefreshableScrollView {
+                        await FetchPolicy.refresh { await reload(refresh: true) }
+                    } content: {
                         VStack(spacing: 0) {
                             Color.clear.frame(height: 0).id("top")
                             if mode == "最新" {
@@ -93,7 +95,6 @@ struct Home: View {
                                 }.padding(.top, 8)
                             }
                         }
-                        .refreshable { await FetchPolicy.refresh { await reload(refresh: true) } }
                         .onChange(of: reset) { _ in withAnimation { proxy.scrollTo("top", anchor: .top) } }
                         .task(id: selection) {
                             try? await Task.sleep(nanoseconds: 300_000_000)
@@ -178,7 +179,9 @@ struct Rankings: View {
         VStack(spacing: 0) {
             PageBar { Text("热榜").font(.headline) }
             Segment(options: ["总榜", "1 天", "3 天", "7 天", "最新"], selected: $choice)
-            ScrollView {
+            RefreshableScrollView {
+                await FetchPolicy.refresh { await load() }
+            } content: {
                 VStack(spacing: 0) {
                     if days != nil {
                         HStack {
@@ -224,7 +227,7 @@ struct Rankings: View {
                     }
                 }
             }.background(days == nil ? Color.mist : .paper).id(choice)
-                .refreshable { await FetchPolicy.refresh { await load() } }.task(id: choice) {
+                .task(id: choice) {
                     if let days { trends = recentBoards[days] ?? Trend.snapshot(days) }
                     try? await Task.sleep(nanoseconds: 300_000_000)
                     if !Task.isCancelled, loaded != choice { await load() }

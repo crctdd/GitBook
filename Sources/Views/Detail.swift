@@ -28,7 +28,12 @@ struct ProjectDetail: View {
         VStack(spacing: 0) {
             top
             ScrollViewReader { scroll in
-                ScrollView {
+                RefreshableScrollView {
+                    await FetchPolicy.refresh {
+                        await refresh()
+                        if !changing { await loadStar() }
+                    }
+                } content: {
                     VStack(alignment: .leading, spacing: 0) {
                         Gallery(urls: photos)
                         VStack(alignment: .leading, spacing: 16) {
@@ -38,11 +43,6 @@ struct ProjectDetail: View {
                             Divider()
                             Discussion(project: repo).id("discussion")
                         }.padding(.horizontal, 17).padding(.top, 17).padding(.bottom, 35)
-                    }
-                }.refreshable {
-                    await FetchPolicy.refresh {
-                        await refresh()
-                        if !changing { await loadStar() }
                     }
                 }
                 Divider()

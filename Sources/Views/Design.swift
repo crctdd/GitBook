@@ -9,6 +9,96 @@ extension Color {
     static let ink = Color.primary
 }
 
+/// SwiftUI only supplies pull-to-refresh for a plain ScrollView starting in iOS 16.
+struct RefreshableScrollView<Content: View>: View {
+    let action: @MainActor @Sendable () async -> Void
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        if #available(iOS 16, *) {
+            ScrollView(content: content).refreshable(action: action)
+        } else {
+            ScrollView {
+                content().background {
+                    ScrollRefreshControl(action: action).allowsHitTesting(false)
+                }
+            }
+        }
+    }
+}
+
+private struct ScrollRefreshControl: UIViewRepresentable {
+    let action: @MainActor @Sendable () async -> Void
+
+    func makeUIView(context: Context) -> Attachment {
+        Attachment()
+    }
+
+    func updateUIView(_ view: Attachment, context: Context) {
+        view.action = action
+    }
+
+    static func dismantleUIView(_ view: Attachment, coordinator: ()) {
+        view.detach()
+    }
+
+    final class Attachment: UIView {
+        var action: (@MainActor @Sendable () async -> Void)?
+        private let refreshControl = UIRefreshControl()
+        private weak var scrollView: UIScrollView?
+        private var refresh: Task<Void, Never>?
+        private var previousBounce = false
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil else {
+                detach()
+                return
+            }
+            install()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            if window != nil, scrollView == nil { install() }
+        }
+
+        private func install() {
+            guard scrollView == nil else { return }
+            var ancestor = superview
+            while let view = ancestor, !(view is UIScrollView) { ancestor = view.superview }
+            guard let scroll = ancestor as? UIScrollView, scroll.refreshControl == nil else { return }
+            scrollView = scroll
+            previousBounce = scroll.alwaysBounceVertical
+            scroll.alwaysBounceVertical = true
+            refreshControl.addTarget(self, action: #selector(valueChanged), for: .valueChanged)
+            scroll.refreshControl = refreshControl
+        }
+
+        @objc private func valueChanged() {
+            guard refresh == nil, let action else { return }
+            refresh = Task {
+                await action()
+                guard !Task.isCancelled else { return }
+                refreshControl.endRefreshing()
+                refresh = nil
+            }
+        }
+
+        func detach() {
+            refresh?.cancel()
+            refresh = nil
+            refreshControl.endRefreshing()
+            refreshControl.removeTarget(self, action: #selector(valueChanged), for: .valueChanged)
+            if let scrollView, scrollView.refreshControl === refreshControl {
+                scrollView.refreshControl = nil
+                scrollView.alwaysBounceVertical = previousBounce
+            }
+            scrollView = nil
+        }
+    }
+}
+
 actor Thumbnails {
     static let shared = Thumbnails()
     let cache = NSCache<NSString, UIImage>()

@@ -123,7 +123,16 @@ struct GitHubOAuth: Sendable {
     }
     let clientID: String
     var send: @Sendable (URLRequest) async throws -> Data = { request in
-        let (bytes, response) = try await session.data(for: request)
+        let bytes: Data
+        let response: URLResponse
+        do {
+            (bytes, response) = try await session.data(for: request)
+        } catch let error as URLError where [
+            .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasUnknownRoot,
+            .serverCertificateHasBadDate, .serverCertificateNotYetValid,
+        ].contains(error.code) {
+            throw ServiceError("无法与 GitHub 建立安全连接。请检查系统时间，或在代理中将 github.com 排除出 HTTPS 解密。")
+        }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 || status == 400 else {
             throw ServiceError(
