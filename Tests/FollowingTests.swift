@@ -5,7 +5,7 @@ import XCTest
 #if DEBUG
     @MainActor
     final class FollowingTests: XCTestCase {
-        private var url: URL { URL.temporaryDirectory.appending(path: UUID().uuidString + ".json") }
+        private var url: URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json") }
 
         func testAuthenticatedFollowingPaginatesAndDeduplicates() async throws {
             let config = URLSessionConfiguration.ephemeral

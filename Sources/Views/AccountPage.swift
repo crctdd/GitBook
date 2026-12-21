@@ -12,7 +12,6 @@ struct AccountPage: View {
     @State private var disconnectFailure: String?
     @State private var copyCount = 0
     private var account: Account? { library.data.account }
-    private var oauthConfigured: Bool { !GitHubOAuth.live.clientID.isEmpty }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -95,54 +94,72 @@ struct AccountPage: View {
             progress("正在断开连接…")
         } else {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
+                if login.supportsWebLogin {
                     Label("网页登录", systemImage: "safari").font(.headline)
-                    Text("推荐").font(.caption.bold()).foregroundStyle(Color.pop)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Color.pop.opacity(0.1), in: .capsule)
+                    Text("在系统窗口登录 GitHub，请核对授权应用名称和开发者。确认后自动返回，无需粘贴设备码。")
+                        .font(.subheadline).lineSpacing(3)
+                } else if login.supportsDeviceLogin {
+                    Label("设备授权", systemImage: "key").font(.headline)
+                    Text("先获取一次性授权码，再到 GitHub 完成授权。")
+                        .font(.subheadline).lineSpacing(3)
+                } else {
+                    Label("此版本未配置 GitHub 授权", systemImage: "info.circle")
+                        .font(.headline)
+                        .accessibilityIdentifier("oauth-unconfigured")
+                        .foregroundStyle(.secondary)
+                    Text("你仍可浏览公开项目，也可以使用本机收藏。")
+                        .font(.subheadline)
                 }
-                Text("在系统窗口登录 GitHub，请核对授权应用名称和开发者。确认后自动返回，无需粘贴设备码。")
-                    .font(.subheadline).lineSpacing(3)
-                primaryButton(account == nil ? "使用 GitHub 登录" : "重新授权 GitHub", symbol: "arrow.up.forward.app") {
-                    disconnectFailure = nil
-                    guard oauthConfigured else {
-                        disconnectFailure = "此版本未配置 GitHub 授权 Client ID，请在云端构建 secrets 中配置 GITBOOK_OAUTH_CLIENT_ID。"
-                        return
-                    }
-                    login.startWeb(in: library)
-                }.accessibilityIdentifier("web-login")
+                if login.supportsWebLogin {
+                    primaryButton(account == nil ? "使用 GitHub 登录" : "重新授权 GitHub", symbol: "arrow.up.forward.app") {
+                        disconnectFailure = nil
+                        login.startWeb(in: library)
+                    }.accessibilityIdentifier("web-login")
+                } else if login.supportsDeviceLogin {
+                    primaryButton("获取一次性授权码", symbol: "key") {
+                        requestDeviceCode()
+                    }.accessibilityIdentifier("request-device-code")
+                }
             }
             .padding(18).background(Color.paper, in: .rect(cornerRadius: 18))
-            VStack(spacing: 12) {
-                Button {
-                    withAnimation { showDevice.toggle() }
-                } label: {
-                    HStack {
-                        Label("设备授权", systemImage: "key").font(.subheadline.weight(.medium))
-                        Spacer()
-                        Text("一次性短码").font(.caption).foregroundStyle(.secondary)
-                        Image(systemName: "chevron.down").font(.caption.bold()).rotationEffect(
-                            .degrees(showDevice ? 180 : 0))
-                    }.frame(minHeight: 44).contentShape(.rect)
-                }.buttonStyle(.plain).accessibilityIdentifier("device-method")
-                    .accessibilityValue(showDevice ? "已展开" : "已折叠")
-                if showDevice {
-                    Text("网页登录遇到问题时，可获取一次性授权码，再复制到 GitHub 设备验证页面。")
-                        .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                    Button("获取一次性授权码") {
-                        disconnectFailure = nil
-                        guard oauthConfigured else {
-                            disconnectFailure = "此版本未配置 GitHub 授权 Client ID，请在云端构建 secrets 中配置 GITBOOK_OAUTH_CLIENT_ID。"
-                            return
-                        }
-                        login.start(in: library)
-                    }.frame(maxWidth: .infinity, minHeight: 44).buttonStyle(.bordered)
-                }
-            }.padding(.horizontal, 18).padding(.vertical, 6).background(Color.paper, in: .rect(cornerRadius: 18))
-            Text("登录将读取关注列表。标星和回复需要公开仓库读写权限（public_repo），该权限也涵盖其他公开仓库写操作。凭据仅保存在本机钥匙串，支持自动续期。")
-                .font(.footnote).foregroundStyle(.secondary).lineSpacing(3)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if login.supportsWebLogin {
+                deviceLoginOption
+            }
+            if login.supportsDeviceLogin {
+                Text("登录将读取关注列表。标星和回复需要公开仓库读写权限（public_repo），该权限也涵盖其他公开仓库写操作。凭据仅保存在本机钥匙串。")
+                    .font(.footnote).foregroundStyle(.secondary).lineSpacing(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
+    }
+
+    private var deviceLoginOption: some View {
+        VStack(spacing: 12) {
+            Button {
+                withAnimation { showDevice.toggle() }
+            } label: {
+                HStack {
+                    Label("设备授权", systemImage: "key").font(.subheadline.weight(.medium))
+                    Spacer()
+                    Text("一次性短码").font(.caption).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.down").font(.caption.bold()).rotationEffect(
+                        .degrees(showDevice ? 180 : 0))
+                }.frame(minHeight: 44).contentShape(.rect)
+            }.buttonStyle(.plain).accessibilityIdentifier("device-method")
+                .accessibilityValue(showDevice ? "已展开" : "已折叠")
+            if showDevice {
+                Text("网页登录遇到问题时，可获取一次性授权码，再复制到 GitHub 设备验证页面。")
+                    .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Button("获取一次性授权码", action: requestDeviceCode)
+                    .frame(maxWidth: .infinity, minHeight: 44).buttonStyle(.bordered)
+                    .accessibilityIdentifier("request-device-code")
+            }
+        }.padding(.horizontal, 18).padding(.vertical, 6).background(Color.paper, in: .rect(cornerRadius: 18))
+    }
+
+    private func requestDeviceCode() {
+        disconnectFailure = nil
+        login.start(in: library)
     }
 
     private func progress(_ text: String) -> some View {

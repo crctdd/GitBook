@@ -65,7 +65,7 @@ private actor SignInServer {
     nonisolated var oauth: GitHubOAuth {
         GitHubOAuth(
             clientID: "fixture", send: { try await self.result(for: $0) },
-            wait: { _ in try await Task.sleep(for: .milliseconds(40)) })
+            wait: { _ in try await Task.sleep(nanoseconds: 40_000_000) })
     }
 }
 
@@ -73,13 +73,13 @@ private actor SignInServer {
 final class SignInTests: XCTestCase {
     private func waitUntil(_ condition: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async throws {
         let end = Date().addingTimeInterval(4)
-        while !condition(), Date() < end { try await Task.sleep(for: .milliseconds(5)) }
+        while !condition(), Date() < end { try await Task.sleep(nanoseconds: 5_000_000) }
         XCTAssertTrue(condition(), file: file, line: line)
     }
     private func setup(_ server: SignInServer) -> (GitHubSignIn, TestWindow, Library) {
         let window = TestWindow()
         let login = GitHubSignIn(oauth: server.oauth, window: window, verify: { try await server.user($0) })
-        let library = Library(file: URL.temporaryDirectory.appending(path: UUID().uuidString + ".json"))
+        let library = Library(file: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json"))
         login.start(in: library)
         return (login, window, library)
     }
@@ -141,7 +141,7 @@ final class SignInTests: XCTestCase {
         login.copyCode(andOpen: true) { _, _ in }
         window.closeByUser()
         await server.approve()
-        try await Task.sleep(for: .milliseconds(130))
+        try await Task.sleep(nanoseconds: 130_000_000)
         let polls = await server.polls
         XCTAssertEqual(polls, 0)
         XCTAssertEqual(login.phase, .code)
@@ -159,7 +159,7 @@ final class SignInTests: XCTestCase {
             if cancel {
                 login.cancel()
                 await server.approve()
-                try await Task.sleep(for: .milliseconds(90))
+                try await Task.sleep(nanoseconds: 90_000_000)
                 XCTAssertNil(login.message)
             } else {
                 await server.deny()

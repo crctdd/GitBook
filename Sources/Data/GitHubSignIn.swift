@@ -24,6 +24,8 @@ final class GitHubSignIn: ObservableObject {
     private let oauth: GitHubOAuth
     private let window: any LoginWindow
     private let verify: @Sendable (GitHubCredential) async throws -> Account
+    var supportsDeviceLogin: Bool { !oauth.clientID.isEmpty }
+    var supportsWebLogin: Bool { supportsDeviceLogin && oauth.clientSecret?.nonempty != nil }
     private var pending: GitHubCredential?
     private var work: Task<Void, Never>?
     private var generation = UUID()

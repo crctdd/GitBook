@@ -78,7 +78,7 @@ final class WebLoginTests: XCTestCase {
     }
 
     @MainActor func testLoginCallbackOnlyOnceAndIgnoreLateCallback() async throws {
-        let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: file) }
         let store = Library(file: file)
         let window = BrowserFixture()
@@ -96,7 +96,7 @@ final class WebLoginTests: XCTestCase {
         let done = window.callback
         done?(URL(string: GitHubOAuth.callback + "?state=" + state + "&code=ok"))
         done?(nil)
-        for _ in 0..<200 where login.phase != .connected { try await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<200 where login.phase != .connected { try await Task.sleep(nanoseconds: 5_000_000) }
         XCTAssertEqual(login.phase, .connected)
         XCTAssertEqual(store.data.account?.login, "verified")
     }

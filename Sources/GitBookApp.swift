@@ -180,14 +180,16 @@ struct RootView: View {
 
 struct PageBar<Title: View>: View {
     @ViewBuilder var title: () -> Title
+    @State private var menuScreen: Screen?
+
     var body: some View {
         HStack(spacing: 0) {
             Menu {
-                NavigationLink(destination: Interests()) { Label("兴趣频道", systemImage: "slider.horizontal.3") }
-                NavigationLink(destination: FollowingList()) { Label("我的关注", systemImage: "person.2") }
-                NavigationLink(destination: CollectionList(screen: .notes)) { Label("私密笔记", systemImage: "lock.doc") }
-                NavigationLink(destination: CollectionList(screen: .history)) { Label("浏览记录", systemImage: "clock") }
-                NavigationLink(destination: Preferences()) { Label("设置", systemImage: "gearshape") }
+                menuButton("兴趣频道", icon: "slider.horizontal.3", screen: .channels)
+                menuButton("我的关注", icon: "person.2", screen: .following)
+                menuButton("私密笔记", icon: "lock.doc", screen: .notes)
+                menuButton("浏览记录", icon: "clock", screen: .history)
+                menuButton("设置", icon: "gearshape", screen: .preferences)
             } label: {
                 Image(systemName: "line.3.horizontal").font(.system(size: 21, weight: .semibold)).frame(
                     width: 44, height: 44)
@@ -200,5 +202,24 @@ struct PageBar<Title: View>: View {
                     width: 44, height: 44)
             }.accessibilityLabel("搜索")
         }.padding(.horizontal, 6).foregroundStyle(Color.primary).frame(minHeight: 46)
+            .background {
+                NavigationLink(isActive: Binding(
+                    get: { menuScreen != nil },
+                    set: { if !$0 { menuScreen = nil } }
+                )) {
+                    if let menuScreen { RouteDestination(value: AnyHashable(menuScreen)) }
+                } label: {
+                    EmptyView()
+                }
+                .hidden()
+            }
+    }
+
+    private func menuButton(_ title: String, icon: String, screen: Screen) -> some View {
+        Button {
+            menuScreen = screen
+        } label: {
+            Label(title, systemImage: icon)
+        }
     }
 }

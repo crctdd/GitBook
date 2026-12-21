@@ -84,6 +84,21 @@ final class FlowTests: XCTestCase {
         _ = app.staticTexts[".github"].waitForExistence(timeout: 9)
         capture("08-Source")
     }
+    func testHomeMenuOpensEachDestination() {
+        for (item, title) in [
+            ("兴趣频道", "兴趣频道"),
+            ("我的关注", "关注的作者"),
+            ("私密笔记", "私密笔记"),
+            ("浏览记录", "浏览记录"),
+            ("设置", "设置"),
+        ] {
+            tap("菜单")
+            tap(item)
+            let destination = app.navigationBars[title]
+            XCTAssertTrue(destination.waitForExistence(timeout: 5), "Missing destination for \(item)")
+            destination.buttons.firstMatch.tap()
+        }
+    }
     func testInterestsAndScroll() {
         tap("管理频道")
         tap("interest-硬件")

@@ -68,7 +68,7 @@ final class ResponseCacheTests: XCTestCase {
         XCTAssertEqual(stats.hits, 1)
     }
     func testDiskPersistenceLimitAndClear() async throws {
-        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let client = session()
         let cache = ResponseCache(folder: folder, capacity: 900)
@@ -107,7 +107,7 @@ final class ResponseCacheTests: XCTestCase {
         let cache = ResponseCache()
         let req = request("transient")
         let first = try await cache.load(req, session: client, scope: "a", ttl: 0.00001)
-        try await Task.sleep(for: .milliseconds(4))
+        try await Task.sleep(nanoseconds: 4_000_000)
         let second = try await cache.load(req, session: client, scope: "a", ttl: 0.00001)
         XCTAssertEqual(first.0, second.0)
         let stats = await cache.report()

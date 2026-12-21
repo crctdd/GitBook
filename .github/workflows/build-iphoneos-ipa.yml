@@ -15,27 +15,34 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Configure OAuth inputs
-        env:
-          GITBOOK_OAUTH_CLIENT_ID: ${{ secrets.GITBOOK_OAUTH_CLIENT_ID }}
-          GITBOOK_OAUTH_SECRET: ${{ secrets.GITBOOK_OAUTH_SECRET }}
-        run: |
-          set -euo pipefail
-          mkdir -p .work
-          if [[ -n "$GITBOOK_OAUTH_CLIENT_ID" ]]; then
-            printf '%s' "$GITBOOK_OAUTH_CLIENT_ID" > .work/oauth-client-id
-          fi
-          if [[ -n "$GITBOOK_OAUTH_SECRET" ]]; then
-            printf '%s' "$GITBOOK_OAUTH_SECRET" > .work/oauth-secret
-            chmod 600 .work/oauth-secret
-            echo "GITBOOK_OAUTH_SECRET_FILE=$PWD/.work/oauth-secret" >> "$GITHUB_ENV"
-          fi
-
       - name: Install XcodeGen
         run: brew install xcodegen
 
       - name: Generate Xcode project
         run: xcodegen generate
+
+      - name: Test menu and login on simulator
+        run: |
+          set -euo pipefail
+          simulator="$(xcrun simctl list devices available --json | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime for d in devices[runtime] if d["name"].startswith("iPhone")))' )"
+          xcodebuild test -project GitBook.xcodeproj -scheme GitBook \
+            -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO \
+            -only-testing:GitBookUITests/FlowTests/testHomeMenuOpensEachDestination \
+            -only-testing:GitBookUITests/AccountTests/testDefaultWebLoginReturnsToProfile \
+            -only-testing:GitBookUITests/AccountTests/testGitHubConsentDoesNotAskForATokenAndCanBeCancelled \
+            -only-testing:GitBookUITests/AccountTests/testUnconfiguredBuildExplainsWhyLoginIsUnavailable
+
+      - name: Configure OAuth device flow
+        env:
+          GITBOOK_OAUTH_CLIENT_ID: ${{ secrets.GITBOOK_OAUTH_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p .work
+          if [[ -n "$GITBOOK_OAUTH_CLIENT_ID" ]]; then
+            printf '%s' "$GITBOOK_OAUTH_CLIENT_ID" > .work/oauth-client-id
+          else
+            echo "::warning::GITBOOK_OAUTH_CLIENT_ID is missing. The IPA will support guest mode only."
+          fi
 
       - name: Archive for iPhoneOS
         run: |

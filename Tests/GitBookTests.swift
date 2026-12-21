@@ -36,7 +36,7 @@ final class GitBookTests: XCTestCase {
         XCTAssertEqual(Story.projects.first { $0.matches("互传") }?.id, "localsend/localsend")
     }
     @MainActor func testPrivateLibrarySurvivesRelaunch() throws {
-        let file = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: file) }
         let store = Library(file: file)
         let repo = try XCTUnwrap(Story.projects.first)

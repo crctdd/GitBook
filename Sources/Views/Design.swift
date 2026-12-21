@@ -531,7 +531,7 @@ struct ActivityView: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-private struct RouteDestination: View {
+struct RouteDestination: View {
     let value: AnyHashable
 
     var body: some View {

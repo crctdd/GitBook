@@ -24,15 +24,14 @@ final class AccountTests: XCTestCase {
         app.launch()
         app.buttons["我的"].firstMatch.tap()
         app.buttons["github-account"].firstMatch.tap()
-        let authorize = app.buttons["获取一次性授权码"]
-        XCTAssertTrue(app.buttons["web-login"].waitForExistence(timeout: 5))
-        XCTAssertFalse(authorize.exists)
+        let authorize = app.buttons["request-device-code"]
+        XCTAssertTrue(authorize.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["web-login"].exists)
         XCTAssertTrue(app.secureTextFields.allElementsBoundByIndex.isEmpty)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "09-Authorize"
         screenshot.lifetime = .keepAlways
         add(screenshot)
-        app.buttons["device-method"].tap()
         authorize.tap()
         let code = app.staticTexts["github-user-code"]
         XCTAssertTrue(code.waitForExistence(timeout: 4))
@@ -50,6 +49,17 @@ final class AccountTests: XCTestCase {
         XCTAssertFalse(app.buttons["断开 GitHub 连接"].exists)
     }
 
+    func testUnconfiguredBuildExplainsWhyLoginIsUnavailable() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-tests", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        app.buttons["我的"].firstMatch.tap()
+        app.buttons["github-account"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["oauth-unconfigured"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["web-login"].exists)
+        XCTAssertFalse(app.buttons["request-device-code"].exists)
+    }
+
     // Only run against an isolated simulator. The native sheet is real, the approval result is simulated.
     func testSystemSheetClosesOnSimulatedApproval() throws {
         #if targetEnvironment(simulator)
@@ -61,8 +71,7 @@ final class AccountTests: XCTestCase {
             app.launch()
             app.buttons["我的"].firstMatch.tap()
             app.buttons["github-account"].firstMatch.tap()
-            app.buttons["device-method"].tap()
-            app.buttons["获取一次性授权码"].tap()
+            app.buttons["request-device-code"].tap()
             let launch = app.buttons["复制并打开 GitHub"]
             XCTAssertTrue(launch.waitForExistence(timeout: 5))
             launch.tap()
