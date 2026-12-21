@@ -51,7 +51,7 @@ final class AccountTests: XCTestCase {
 
     func testUnconfiguredBuildExplainsWhyLoginIsUnavailable() {
         let app = XCUIApplication()
-        app.launchArguments = ["--ui-tests", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launchArguments = ["--ui-tests", "--oauth-unconfigured", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launch()
         app.buttons["我的"].firstMatch.tap()
         app.buttons["github-account"].firstMatch.tap()

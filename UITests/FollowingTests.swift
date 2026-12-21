@@ -19,7 +19,7 @@ final class FollowingUITests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         signIn.tap()
-        XCTAssertTrue(app.buttons["web-login"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["request-device-code"].waitForExistence(timeout: 4))
     }
     func testSignedInEmptyCanDiscover() {
         let app = following("--empty-following")

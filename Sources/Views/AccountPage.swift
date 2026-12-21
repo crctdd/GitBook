@@ -254,6 +254,9 @@ struct AccountPage: View {
 extension GitHubSignIn {
     static func appLogin() -> GitHubSignIn {
         #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--oauth-unconfigured") {
+                return GitHubSignIn(oauth: GitHubOAuth(clientID: ""))
+            }
             if ProcessInfo.processInfo.arguments.contains("--web-fixture") {
                 let flow = GitHubOAuth(
                     clientSecret: "fixture", clientID: "fixture",

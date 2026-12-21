@@ -30,6 +30,7 @@ jobs:
             -only-testing:GitBookUITests/FlowTests/testHomeMenuOpensEachDestination \
             -only-testing:GitBookUITests/AccountTests/testDefaultWebLoginReturnsToProfile \
             -only-testing:GitBookUITests/AccountTests/testGitHubConsentDoesNotAskForATokenAndCanBeCancelled \
+            -only-testing:GitBookUITests/FollowingUITests/testGuestGoesToAuthorization \
             -only-testing:GitBookUITests/AccountTests/testUnconfiguredBuildExplainsWhyLoginIsUnavailable
 
       - name: Configure OAuth device flow
