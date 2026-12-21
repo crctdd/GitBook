@@ -33,7 +33,7 @@ struct AccountPage: View {
                         Label("已连接 @\(account?.login ?? "")", systemImage: "checkmark.circle.fill")
                             .font(.title2.bold()).foregroundStyle(.green).padding(.top, 72)
                     }
-                    if let message = login.message ?? disconnectFailure {
+                    if let message = login.phase == .idle ? disconnectFailure : login.message {
                         Text(message).font(.subheadline)
                             .foregroundStyle(login.phase == .code ? Color.secondary : Color.red)
                             .multilineTextAlignment(.center)
@@ -63,6 +63,7 @@ struct AccountPage: View {
             .onChange(of: login.phase) { _ in proxy.scrollTo("top", anchor: .top) }
         }
         .background(Color.mist).navigationTitle("GitHub 账号").navigationBarTitleDisplayMode(.inline)
+        .navigationBarHidden(false)
         .confirmationDialog("在此设备断开 GitHub 连接？", isPresented: $logout, titleVisibility: .visible) {
             Button("断开连接", role: .destructive) { disconnect() }
         }
@@ -109,6 +110,9 @@ struct AccountPage: View {
                         .foregroundStyle(.secondary)
                     Text("你仍可浏览公开项目，也可以使用本机收藏。")
                         .font(.subheadline)
+                }
+                if let message = login.message {
+                    Text(message).font(.subheadline).foregroundStyle(.red)
                 }
                 if login.supportsWebLogin {
                     primaryButton(account == nil ? "使用 GitHub 登录" : "重新授权 GitHub", symbol: "arrow.up.forward.app") {

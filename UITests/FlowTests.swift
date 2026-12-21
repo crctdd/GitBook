@@ -85,6 +85,9 @@ final class FlowTests: XCTestCase {
         capture("08-Source")
     }
     func testHomeMenuOpensEachDestination() {
+        let menu = app.buttons["菜单"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        XCTAssertLessThan(menu.frame.minY - app.frame.minY, 110, "首页顶部应紧接状态栏")
         for (item, title) in [
             ("兴趣频道", "兴趣频道"),
             ("我的关注", "关注的作者"),

@@ -69,6 +69,7 @@ jobs:
           simulator="$(xcrun simctl list devices available --json | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime for d in devices[runtime] if d["name"].startswith("iPhone")))' )"
           xcodebuild test -project GitBook.xcodeproj -scheme GitBook \
             -destination "platform=iOS Simulator,id=$simulator" -parallel-testing-enabled NO \
+            -only-testing:GitBookTests/OAuthTests/testDeviceCodeRetriesTemporaryGitHubFailureOnce \
             -only-testing:GitBookUITests/FlowTests/testHomeMenuOpensEachDestination \
             -only-testing:GitBookUITests/AccountTests/testDefaultWebLoginReturnsToProfile \
             -only-testing:GitBookUITests/AccountTests/testGitHubConsentDoesNotAskForATokenAndCanBeCancelled \

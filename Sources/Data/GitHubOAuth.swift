@@ -156,6 +156,8 @@ struct GitHubOAuth: Sendable {
         let response = try JSONDecoder().decode(Response.self, from: bytes)
         switch response.error {
         case nil, "authorization_pending", "slow_down": return response
+        case "request_failed":
+            throw ServiceError("GitHub 暂时无法处理授权，请稍后再试。", temporary: true)
         case "access_denied": throw ServiceError("已取消 GitHub 授权。")
         case "expired_token", "incorrect_device_code": throw Self.expired
         case "bad_refresh_token": throw ServiceError("GitHub 授权已过期，请在「我的」中重新授权。")
@@ -170,7 +172,15 @@ struct GitHubOAuth: Sendable {
     private static let expired = ServiceError("授权码已过期，请重新发起授权。")
 
     func begin() async throws -> Challenge {
-        let response = try await post("device/code", ["scope": Self.scopes])
+        let fields = ["scope": Self.scopes]
+        let response: Response
+        do {
+            response = try await post("device/code", fields)
+        } catch where error.temporaryLoginFailure {
+            try Task.checkCancellation()
+            try await wait(2)
+            response = try await post("device/code", fields)
+        }
         guard response.verification_uri == Self.verificationURL.absoluteString,
             let device = response.device_code, !device.isEmpty,
             let code = response.user_code, !code.isEmpty, code.count <= 16,

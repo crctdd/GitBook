@@ -105,7 +105,7 @@ final class GitHubSignIn: ObservableObject {
                 cancel()
                 message =
                     requesting && error.temporaryLoginFailure
-                    ? "暂时无法从 GitHub 获取授权码，请检查网络后再试。" : error.userMessage
+                    ? "暂时无法获取授权码，请稍候再试。如果仍失败，请检查能否访问 GitHub。" : error.userMessage
             }
         }
     }

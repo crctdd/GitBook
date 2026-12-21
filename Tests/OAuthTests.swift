@@ -59,6 +59,25 @@ import XCTest
             }
         }
 
+        func testDeviceCodeRetriesTemporaryGitHubFailureOnce() async throws {
+            let failure = #"{"error":"request_failed"}"#
+            let recovered = DeviceServer([failure, Self.challenge])
+            let code = try await recovered.client.begin()
+            XCTAssertEqual(code.userCode, "TEST-0001")
+            let waits = await recovered.waits
+            XCTAssertEqual(waits, [2])
+
+            let unavailable = DeviceServer([failure, failure, Self.challenge])
+            do {
+                _ = try await unavailable.client.begin()
+                XCTFail("持续失败时应提示用户")
+            } catch {
+                XCTAssertTrue(error.temporaryLoginFailure)
+            }
+            let requests = await unavailable.requests
+            XCTAssertEqual(requests.count, 2)
+        }
+
         func testUnexpectedVerificationURLRefused() async throws {
             let server = DeviceServer([
                 Self.challenge.replacingOccurrences(of: "github.com/", with: "github.com.example.org/")

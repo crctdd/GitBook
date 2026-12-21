@@ -272,6 +272,7 @@ struct Preferences: View {
                     .foregroundStyle(.secondary).font(.footnote)
             }
         }.navigationTitle("设置").navigationBarTitleDisplayMode(.inline)
+            .navigationBarHidden(false)
             .confirmationDialog("确定清空本机浏览与搜索记录？", isPresented: $clear, titleVisibility: .visible) {
                 Button("清空", role: .destructive) {
                     library.edit {

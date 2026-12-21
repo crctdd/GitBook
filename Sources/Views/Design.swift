@@ -535,6 +535,10 @@ struct RouteDestination: View {
     let value: AnyHashable
 
     var body: some View {
+        destination.navigationBarHidden(false)
+    }
+
+    @ViewBuilder private var destination: some View {
         if let project = value.base as? Project {
             ProjectDetail(original: project)
         } else if let creator = value.base as? Creator {

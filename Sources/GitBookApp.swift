@@ -97,8 +97,10 @@ struct RootView: View {
                 Divider()
                 bottom
             }
-
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarHidden(true)
         }
+        .navigationViewStyle(.stack)
         .overlay(alignment: .bottom) {
             if let notice = CacheNotice.shared.text {
                 Text(notice).font(.footnote.weight(.medium)).padding(.vertical, 10).padding(.horizontal, 16)
